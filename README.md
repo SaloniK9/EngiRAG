@@ -12,18 +12,26 @@ generation over engineering documents. This repository currently implements
   engineering values/units in stored chunks.
 - Fixed-size and recursive character chunking with configuration saved per
   document.
-- BM25 retrieval with engineering-reference normalization, section-heading
-  evidence, and exact model-identifier filename scoping; cosine-similarity
-  dense retrieval.
-- Hybrid retrieval using Reciprocal Rank Fusion across BM25 and dense ranks.
-- A local deterministic lexical reranker for hybrid candidates.
-- Agentic routing across hybrid, dense, BM25, and graph tools.
-- Lightweight graph-style retrieval for engineering identifiers and numeric units.
+- Six selectable RAG modes: `bm25`, `dense`, `hybrid`, `rerank`, `graph`, and
+  `agentic`.
 - Ollama adapters configured for `nomic-embed-text` and `qwen2.5:7b`.
 - Naive RAG prompts that require evidence-grounded answers and citations.
 - SQLite persistence for documents, chunks, and model-specific embeddings.
 - Document management, configurable chunking/retrieval, source display, and
   request timing in the chat dashboard.
+
+## RAG modes
+
+- `bm25`: keyword retrieval with engineering-reference normalization,
+  section-heading evidence, and exact model-identifier filename scoping.
+- `dense`: cosine-similarity retrieval over Ollama embeddings.
+- `hybrid`: BM25 and dense results fused with Reciprocal Rank Fusion.
+- `rerank`: hybrid candidate retrieval followed by a deterministic local
+  lexical reranker.
+- `graph`: lightweight engineering-identifier and numeric-unit entity overlap,
+  with BM25 fallback; this is not a graph database.
+- `agentic`: bounded deterministic routing across hybrid, dense, graph, and
+  BM25 retrieval tools; this is not a free-form agent loop.
 
 Dense vectors are generated and cached on the first dense query. BM25,
 document ingestion, and the app itself do not require Ollama. Actual answer
