@@ -41,13 +41,27 @@ Which RAG pipeline configuration performs best for engineering documents, under 
 | Vector Database | FAISS initially |
 | Keyword Retrieval | BM25 / rank-bm25 |
 | Dense Retrieval | Sentence Transformers / Ollama |
-| Hybrid Retrieval | BM25 + Dense using RRF |
-| Reranking | BGE Cross-Encoder |
+| Hybrid Retrieval | BM25 + Dense using RRF - implemented |
+| Reranking | Lexical reranking now; BGE Cross-Encoder planned |
 | Evaluation | RAGAS + Custom Metrics |
 | Experiment Tracking | CSV / JSON; MLflow optional |
 | Deployment | Microsoft Azure |
 
 Keep the implementation modular so individual technologies can be replaced without rewriting the complete application.
+
+## 2.1 Implemented RAG Modes
+
+The application currently implements the following selectable modes:
+
+- `bm25`: keyword/sparse retrieval.
+- `dense`: Ollama embedding cosine-similarity retrieval.
+- `hybrid`: BM25 and dense retrieval fused with Reciprocal Rank Fusion.
+- `rerank`: hybrid candidate retrieval followed by the local lexical reranker.
+- `agentic`: bounded deterministic routing to hybrid, dense, graph, and BM25 tools.
+- `graph`: engineering identifier and numeric-unit entity overlap with BM25 fallback.
+
+The reranker is currently lexical and offline. It is not yet a trained cross-encoder.
+Graph RAG is currently an in-memory entity/co-occurrence index, not a graph database.
 
 ---
 

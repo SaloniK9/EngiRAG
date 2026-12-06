@@ -69,6 +69,30 @@ def test_dense_chat_reports_missing_ollama(tmp_path: Path) -> None:
     assert response.json()["detail"] == "Ollama is offline"
 
 
+def test_chat_returns_service_unavailable_when_generation_times_out(
+    tmp_path: Path,
+) -> None:
+    class TimedOutOllama(FakeOllama):
+        def generate(self, prompt):
+            raise OllamaUnavailableError(
+                "Could not connect to Ollama at http://localhost:11434: timed out"
+            )
+
+    client = TestClient(create_app(data_dir=tmp_path, ollama=TimedOutOllama()))
+    client.post(
+        "/api/documents",
+        files={"file": ("manual.txt", b"VCC2 supply is 4.5 V to 36 V.", "text/plain")},
+    )
+
+    response = client.post(
+        "/api/chat",
+        json={"query": "What is the VCC2 supply range?", "retrieval_strategy": "bm25"},
+    )
+
+    assert response.status_code == 503
+    assert "timed out" in response.json()["detail"]
+
+
 def test_dense_chat_generates_and_caches_model_embeddings(tmp_path: Path) -> None:
     class DenseOllama(FakeOllama):
         def __init__(self):
@@ -101,3 +125,20 @@ def test_dense_chat_generates_and_caches_model_embeddings(tmp_path: Path) -> Non
     assert first.json()["sources"][0]["content"] == "Rated load: 5 kN."
     assert first.json()["models"]["embedding"] == "nomic-embed-text"
     assert len(ollama.embed_calls) == 3
+
+
+def test_all_phase_2_strategies_are_exposed(tmp_path: Path) -> None:
+    client = TestClient(create_app(data_dir=tmp_path, ollama=FakeOllama()))
+    client.post(
+        "/api/documents",
+        files={"file": ("pressure.txt", b"VCC2 maximum pressure is 10 MPa.", "text/plain")},
+    )
+
+    for strategy in ("bm25", "dense", "hybrid", "rerank", "agentic", "graph"):
+        response = client.post(
+            "/api/chat",
+            json={"query": "What is the VCC2 maximum pressure?", "retrieval_strategy": strategy},
+        )
+        assert response.status_code == 200, (strategy, response.json())
+        assert "retrieval_strategy" in response.json()
+        assert isinstance(response.json()["agent_trace"], list)

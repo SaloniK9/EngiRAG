@@ -27,8 +27,9 @@ export interface Health {
 
 export interface ChatResponse {
   answer: string;
-  retrieval_strategy: "bm25" | "dense";
+  retrieval_strategy: "bm25" | "dense" | "hybrid" | "rerank" | "agentic" | "graph";
   models: { embedding: string | null; generation: string };
+  agent_trace: string[];
   sources: {
     source_id: string;
     chunk_id: string;
@@ -73,7 +74,7 @@ export const api = {
     }),
   chat: (payload: {
     query: string;
-    retrieval_strategy: "bm25" | "dense";
+    retrieval_strategy: "bm25" | "dense" | "hybrid" | "rerank" | "agentic" | "graph";
     top_k: number;
   }) =>
     request<ChatResponse>("/api/chat", {
