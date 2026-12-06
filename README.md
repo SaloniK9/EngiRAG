@@ -12,7 +12,13 @@ generation over engineering documents. This repository currently implements
   engineering values/units in stored chunks.
 - Fixed-size and recursive character chunking with configuration saved per
   document.
-- Actual case-sensitive BM25 retrieval and cosine-similarity dense retrieval.
+- BM25 retrieval with engineering-reference normalization, section-heading
+  evidence, and exact model-identifier filename scoping; cosine-similarity
+  dense retrieval.
+- Hybrid retrieval using Reciprocal Rank Fusion across BM25 and dense ranks.
+- A local deterministic lexical reranker for hybrid candidates.
+- Agentic routing across hybrid, dense, BM25, and graph tools.
+- Lightweight graph-style retrieval for engineering identifiers and numeric units.
 - Ollama adapters configured for `nomic-embed-text` and `qwen2.5:7b`.
 - Naive RAG prompts that require evidence-grounded answers and citations.
 - SQLite persistence for documents, chunks, and model-specific embeddings.
@@ -40,7 +46,13 @@ ollama pull qwen2.5:7b
 
 Ollama should be reachable at `http://localhost:11434`. Configure a different
 address or model IDs with `OLLAMA_BASE_URL`, `RAG_EMBEDDING_MODEL`, and
-`RAG_GENERATION_MODEL`.
+`RAG_GENERATION_MODEL`. `RAG_OLLAMA_TIMEOUT_SECONDS` configures the Ollama
+request timeout in seconds (default: `600`) for both the application and
+benchmark runner. Set it before starting the backend, for example:
+
+```powershell
+$env:RAG_OLLAMA_TIMEOUT_SECONDS = "600"
+```
 
 ## Run locally
 
@@ -85,7 +97,8 @@ document APIs, and explicit handling of unavailable Ollama.
 - Chunk size/overlap are character-based, not token-based.
 - Dense search uses exact cosine scoring over persisted Ollama vectors; FAISS
   indexing is deferred.
-- BM25 and dense are separately selectable; hybrid RRF and reranking are Phase 2.
+- The reranker is lexical and deterministic, not yet a cross-encoder model.
+- Graph RAG uses in-memory entity overlap over chunk text, not a graph database or relationship extraction service.
+- Agentic RAG uses bounded routing rules and tool traces, not a free-form agent loop.
 - Generation requires a running Ollama instance and the configured Qwen model.
-- Advanced/Corrective/Graph RAG, evaluation/experiments, and the later dashboard
-  pages are intentionally deferred to their specified phases.
+- Advanced, Corrective, and Cross-encoder RAG remain future work.

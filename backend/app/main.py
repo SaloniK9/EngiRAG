@@ -16,6 +16,7 @@ from app.config import (
     DATABASE_PATH,
     EMBEDDING_MODEL,
     GENERATION_MODEL,
+    get_ollama_timeout_seconds,
     MAX_UPLOAD_BYTES,
     OLLAMA_BASE_URL,
     UPLOADS_DIR,
@@ -23,15 +24,26 @@ from app.config import (
 from app.domain import Chunk, SearchResult
 from app.embeddings.ollama import OllamaClient, OllamaUnavailableError
 from app.ingestion.parser import DocumentParsingError, parse_document
+from app.rag.agentic import route_query
 from app.rag.naive import build_prompt
 from app.retrieval.bm25 import BM25Retriever
 from app.retrieval.dense import DenseRetriever
+from app.retrieval.graph import GraphRetriever
+from app.retrieval.hybrid import HybridRetriever
+from app.retrieval.reranking import LexicalReranker
 from app.storage.repository import SQLiteRepository
 
 
 class ChatRequest(BaseModel):
     query: str = Field(min_length=1, max_length=4000)
-    retrieval_strategy: Literal["bm25", "dense"] = "bm25"
+    retrieval_strategy: Literal[
+        "bm25",
+        "dense",
+        "hybrid",
+        "rerank",
+        "agentic",
+        "graph",
+    ] = "bm25"
     top_k: int = Field(default=5, ge=1, le=20)
 
 
@@ -49,6 +61,7 @@ def create_app(
         OLLAMA_BASE_URL,
         EMBEDDING_MODEL,
         GENERATION_MODEL,
+        timeout=get_ollama_timeout_seconds(),
     )
     application = FastAPI(
         title="Engineering RAG",
@@ -173,10 +186,36 @@ def create_app(
             )
 
         retrieval_started = time.perf_counter()
+        agent_trace: list[str] = []
         if request.retrieval_strategy == "bm25":
             results = BM25Retriever().retrieve(query, chunks, request.top_k)
-        else:
+        elif request.retrieval_strategy == "dense":
             results = _dense_retrieve(repo, model_client, query, chunks, request.top_k)
+        elif request.retrieval_strategy == "hybrid":
+            results = _hybrid_retrieve(repo, model_client, query, chunks, request.top_k)
+        elif request.retrieval_strategy == "rerank":
+            candidates = _hybrid_retrieve(
+                repo,
+                model_client,
+                query,
+                chunks,
+                max(request.top_k * 4, request.top_k),
+            )
+            results = LexicalReranker().rerank(query, candidates, request.top_k)
+        elif request.retrieval_strategy == "agentic":
+            primary_tool, agent_trace = route_query(query, chunks)
+            agent_trace = [f"selected:{primary_tool}", *agent_trace]
+            if primary_tool == "hybrid":
+                results = _hybrid_retrieve(repo, model_client, query, chunks, request.top_k)
+            elif primary_tool == "dense":
+                results = _dense_retrieve(repo, model_client, query, chunks, request.top_k)
+            else:
+                results = BM25Retriever().retrieve(query, chunks, request.top_k)
+        else:
+            results = GraphRetriever().retrieve(query, chunks, request.top_k)
+            if not results:
+                agent_trace = ["graph:no_entities", "fallback:bm25"]
+                results = BM25Retriever().retrieve(query, chunks, request.top_k)
         retrieval_latency_ms = (time.perf_counter() - retrieval_started) * 1000
 
         generation_started = time.perf_counter()
@@ -191,10 +230,11 @@ def create_app(
             "retrieval_strategy": request.retrieval_strategy,
             "models": {
                 "embedding": model_client.embedding_model
-                if request.retrieval_strategy == "dense"
+                if request.retrieval_strategy in {"dense", "hybrid", "rerank", "agentic", "graph"}
                 else None,
                 "generation": model_client.generation_model,
             },
+            "agent_trace": agent_trace,
             "sources": [
                 {
                     "source_id": f"S{index}",
@@ -251,6 +291,19 @@ def _dense_retrieve(
             status_code=502,
             detail=f"Dense retrieval failed: {error}",
         ) from error
+
+
+def _hybrid_retrieve(
+    repository: SQLiteRepository,
+    ollama: OllamaClient,
+    query: str,
+    chunks: list[Chunk],
+    top_k: int,
+) -> list[SearchResult]:
+    candidate_k = max(top_k * 3, top_k)
+    bm25_results = BM25Retriever().retrieve(query, chunks, candidate_k)
+    dense_results = _dense_retrieve(repository, ollama, query, chunks, candidate_k)
+    return HybridRetriever().fuse([bm25_results, dense_results], top_k)
 
 
 app = create_app()

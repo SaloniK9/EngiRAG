@@ -7,7 +7,12 @@ from pathlib import Path
 from typing import Any
 
 from app.chunking.recursive import RecursiveChunker
-from app.config import EMBEDDING_MODEL, GENERATION_MODEL, OLLAMA_BASE_URL
+from app.config import (
+    EMBEDDING_MODEL,
+    GENERATION_MODEL,
+    OLLAMA_BASE_URL,
+    get_ollama_timeout_seconds,
+)
 from app.domain import Chunk
 from app.embeddings.ollama import OllamaClient, OllamaUnavailableError
 from app.ingestion.parser import DocumentParsingError, parse_document
@@ -65,7 +70,7 @@ def run_benchmark(
         OLLAMA_BASE_URL,
         EMBEDDING_MODEL,
         GENERATION_MODEL,
-        timeout=600,
+        timeout=get_ollama_timeout_seconds(),
     )
     health = client.health()
     if health.get("available") is not True:

@@ -17,7 +17,9 @@ function App() {
   const [chunking, setChunking] = useState<"fixed" | "recursive">("fixed");
   const [chunkSize, setChunkSize] = useState(1000);
   const [chunkOverlap, setChunkOverlap] = useState(150);
-  const [retrieval, setRetrieval] = useState<"bm25" | "dense">("bm25");
+  const [retrieval, setRetrieval] = useState<
+    "bm25" | "dense" | "hybrid" | "rerank" | "agentic" | "graph"
+  >("bm25");
   const [topK, setTopK] = useState(5);
   const [query, setQuery] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
@@ -283,11 +285,15 @@ function App() {
                   className="control"
                   value={retrieval}
                   onChange={(event) =>
-                    setRetrieval(event.target.value as "bm25" | "dense")
+                    setRetrieval(event.target.value as "bm25" | "dense" | "hybrid" | "rerank" | "agentic" | "graph")
                   }
                 >
                   <option value="bm25">BM25</option>
                   <option value="dense">Dense · Ollama</option>
+                  <option value="hybrid">Hybrid · RRF</option>
+                  <option value="rerank">Hybrid + reranking</option>
+                  <option value="agentic">Agentic router</option>
+                  <option value="graph">Graph entities</option>
                 </select>
               </label>
               <label className="field-label w-24">
@@ -355,6 +361,11 @@ function App() {
                         <span className="rounded bg-slate-100 px-2 py-1">
                           {message.response.retrieval_strategy.toUpperCase()}
                         </span>
+                        {message.response.agent_trace.length > 0 && (
+                          <span className="rounded bg-violet-50 px-2 py-1 text-violet-700">
+                            Agent: {message.response.agent_trace.join(" → ")}
+                          </span>
+                        )}
                       </div>
                       {message.response.sources.map((source) => (
                         <details
