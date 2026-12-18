@@ -66,14 +66,32 @@ class SQLiteRepository:
                 CREATE TABLE IF NOT EXISTS chunk_embeddings (
                     chunk_id TEXT NOT NULL REFERENCES chunks(id) ON DELETE CASCADE,
                     model TEXT NOT NULL,
+                    target_dimensions INTEGER NOT NULL DEFAULT 0,
+                    embedding_type TEXT NOT NULL DEFAULT 'dense',
                     vector_json TEXT NOT NULL,
                     dimensions INTEGER NOT NULL,
-                    PRIMARY KEY (chunk_id, model)
+                    PRIMARY KEY (chunk_id, model, target_dimensions)
+                );
+                CREATE TABLE IF NOT EXISTS chunk_representations (
+                    id TEXT PRIMARY KEY,
+                    chunk_id TEXT NOT NULL REFERENCES chunks(id) ON DELETE CASCADE,
+                    representation_type TEXT NOT NULL,
+                    content TEXT NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS representation_embeddings (
+                    rep_id TEXT NOT NULL REFERENCES chunk_representations(id) ON DELETE CASCADE,
+                    model TEXT NOT NULL,
+                    target_dimensions INTEGER NOT NULL DEFAULT 0,
+                    vector_json TEXT NOT NULL,
+                    dimensions INTEGER NOT NULL,
+                    PRIMARY KEY (rep_id, model, target_dimensions)
                 );
                 CREATE INDEX IF NOT EXISTS chunks_document_id_idx
                     ON chunks(document_id);
                 CREATE INDEX IF NOT EXISTS parent_chunks_document_id_idx
                     ON parent_chunks(document_id);
+                CREATE INDEX IF NOT EXISTS chunk_representations_chunk_id_idx
+                    ON chunk_representations(chunk_id);
                 """
             )
             document_columns = {
@@ -102,6 +120,33 @@ class SQLiteRepository:
             connection.execute(
                 "CREATE INDEX IF NOT EXISTS chunks_parent_id_idx ON chunks(parent_id)"
             )
+
+            embedding_columns = {
+                row["name"]
+                for row in connection.execute("PRAGMA table_info(chunk_embeddings)")
+            }
+            if "target_dimensions" not in embedding_columns:
+                connection.executescript(
+                    """
+                    CREATE TABLE chunk_embeddings_migrated (
+                        chunk_id TEXT NOT NULL REFERENCES chunks(id) ON DELETE CASCADE,
+                        model TEXT NOT NULL,
+                        target_dimensions INTEGER NOT NULL DEFAULT 0,
+                        embedding_type TEXT NOT NULL DEFAULT 'dense',
+                        vector_json TEXT NOT NULL,
+                        dimensions INTEGER NOT NULL,
+                        PRIMARY KEY (chunk_id, model, target_dimensions)
+                    );
+                    INSERT INTO chunk_embeddings_migrated (
+                        chunk_id, model, target_dimensions, embedding_type,
+                        vector_json, dimensions
+                    )
+                    SELECT chunk_id, model, 0, 'dense', vector_json, dimensions
+                    FROM chunk_embeddings;
+                    DROP TABLE chunk_embeddings;
+                    ALTER TABLE chunk_embeddings_migrated RENAME TO chunk_embeddings;
+                    """
+                )
 
     def add_document(
         self,
@@ -248,33 +293,141 @@ class SQLiteRepository:
         self,
         model: str,
         chunk_ids: list[str],
-    ) -> dict[str, list[float]]:
+        target_dimensions: int | None = None,
+    ) -> dict[str, Any]:
         if not chunk_ids:
             return {}
+        resolved_target = int(target_dimensions or 0)
         placeholders = ",".join("?" for _ in chunk_ids)
         with self._connect() as connection:
             rows = connection.execute(
                 f"SELECT chunk_id, vector_json FROM chunk_embeddings "
-                f"WHERE model = ? AND chunk_id IN ({placeholders})",
-                [model, *chunk_ids],
+                f"WHERE model = ? AND target_dimensions = ? AND chunk_id IN ({placeholders})",
+                [model, resolved_target, *chunk_ids],
             ).fetchall()
         return {row["chunk_id"]: json.loads(row["vector_json"]) for row in rows}
 
     def save_chunk_embeddings(
         self,
         model: str,
-        embeddings: dict[str, list[float]],
+        embeddings: dict[str, Any],
+        target_dimensions: int | None = None,
+        embedding_type: str = "dense",
     ) -> None:
+        if not embeddings:
+            return
+        resolved_target = int(target_dimensions or 0)
         with self._connect() as connection:
             connection.executemany(
                 """
                 INSERT OR REPLACE INTO chunk_embeddings (
-                    chunk_id, model, vector_json, dimensions
-                ) VALUES (?, ?, ?, ?)
+                    chunk_id, model, target_dimensions, embedding_type,
+                    vector_json, dimensions
+                ) VALUES (?, ?, ?, ?, ?, ?)
                 """,
                 [
-                    (chunk_id, model, json.dumps(vector), len(vector))
+                    (
+                        chunk_id,
+                        model,
+                        resolved_target,
+                        embedding_type,
+                        json.dumps(vector),
+                        len(vector),
+                    )
                     for chunk_id, vector in embeddings.items()
+                ],
+            )
+
+    def get_chunk_representations(
+        self,
+        chunk_ids: list[str],
+        representation_type: str | None = None,
+    ) -> dict[str, list[dict[str, str]]]:
+        if not chunk_ids:
+            return {}
+        placeholders = ",".join("?" for _ in chunk_ids)
+        params: list[Any] = list(chunk_ids)
+        query = (
+            f"SELECT id, chunk_id, representation_type, content FROM chunk_representations "
+            f"WHERE chunk_id IN ({placeholders})"
+        )
+        if representation_type is not None:
+            query += " AND representation_type = ?"
+            params.append(representation_type)
+        query += " ORDER BY id"
+        with self._connect() as connection:
+            rows = connection.execute(query, params).fetchall()
+        grouped: dict[str, list[dict[str, str]]] = {}
+        for row in rows:
+            grouped.setdefault(row["chunk_id"], []).append(
+                {
+                    "id": row["id"],
+                    "chunk_id": row["chunk_id"],
+                    "representation_type": row["representation_type"],
+                    "content": row["content"],
+                }
+            )
+        return grouped
+
+    def save_chunk_representations(
+        self,
+        representations: list[tuple[str, str, str, str]],
+    ) -> None:
+        if not representations:
+            return
+        with self._connect() as connection:
+            connection.executemany(
+                """
+                INSERT OR REPLACE INTO chunk_representations (
+                    id, chunk_id, representation_type, content
+                ) VALUES (?, ?, ?, ?)
+                """,
+                representations,
+            )
+
+    def get_representation_embeddings(
+        self,
+        model: str,
+        rep_ids: list[str],
+        target_dimensions: int | None = None,
+    ) -> dict[str, list[float]]:
+        if not rep_ids:
+            return {}
+        resolved_target = int(target_dimensions or 0)
+        placeholders = ",".join("?" for _ in rep_ids)
+        with self._connect() as connection:
+            rows = connection.execute(
+                f"SELECT rep_id, vector_json FROM representation_embeddings "
+                f"WHERE model = ? AND target_dimensions = ? AND rep_id IN ({placeholders})",
+                [model, resolved_target, *rep_ids],
+            ).fetchall()
+        return {row["rep_id"]: json.loads(row["vector_json"]) for row in rows}
+
+    def save_representation_embeddings(
+        self,
+        model: str,
+        embeddings: dict[str, list[float]],
+        target_dimensions: int | None = None,
+    ) -> None:
+        if not embeddings:
+            return
+        resolved_target = int(target_dimensions or 0)
+        with self._connect() as connection:
+            connection.executemany(
+                """
+                INSERT OR REPLACE INTO representation_embeddings (
+                    rep_id, model, target_dimensions, vector_json, dimensions
+                ) VALUES (?, ?, ?, ?, ?)
+                """,
+                [
+                    (
+                        rep_id,
+                        model,
+                        resolved_target,
+                        json.dumps(vector),
+                        len(vector),
+                    )
+                    for rep_id, vector in embeddings.items()
                 ],
             )
 

@@ -2,8 +2,10 @@ import json
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
+from app.embeddings.base import EmbeddingUnavailableError
 
-class OllamaUnavailableError(RuntimeError):
+
+class OllamaUnavailableError(EmbeddingUnavailableError):
     pass
 
 
@@ -20,12 +22,12 @@ class OllamaClient:
         self.generation_model = generation_model
         self.timeout = timeout
 
-    def embed(self, texts: list[str]) -> list[list[float]]:
+    def embed(self, texts: list[str], model: str | None = None) -> list[list[float]]:
         if not texts:
             return []
         result = self._post(
             "/api/embed",
-            {"model": self.embedding_model, "input": texts},
+            {"model": model or self.embedding_model, "input": texts},
         )
         vectors = result.get("embeddings")
         if not isinstance(vectors, list) or len(vectors) != len(texts):
@@ -49,15 +51,31 @@ class OllamaClient:
             normalized.append(values)
         return normalized
 
-    def generate(self, prompt: str) -> str:
-        result = self._post(
-            "/api/chat",
-            {
-                "model": self.generation_model,
-                "messages": [{"role": "user", "content": prompt}],
-                "stream": False,
-            },
-        )
+    def generate(
+        self,
+        prompt: str,
+        *,
+        model: str | None = None,
+        temperature: float | None = None,
+        format: str | None = None,
+        num_ctx: int | None = None,
+    ) -> str:
+        payload: dict[str, object] = {
+            "model": model or self.generation_model,
+            "messages": [{"role": "user", "content": prompt}],
+            "stream": False,
+        }
+        options: dict[str, object] = {}
+        if temperature is not None:
+            options["temperature"] = float(temperature)
+        if num_ctx is not None:
+            options["num_ctx"] = int(num_ctx)
+        if options:
+            payload["options"] = options
+        if format is not None:
+            payload["format"] = format
+
+        result = self._post("/api/chat", payload)
         message = result.get("message")
         answer = message.get("content") if isinstance(message, dict) else None
         if not isinstance(answer, str) or not answer.strip():
