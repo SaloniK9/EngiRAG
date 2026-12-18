@@ -1,17 +1,18 @@
 # Engineering RAG
 
 An integrated, local-first experimentation platform for retrieval-augmented
-generation over engineering documents. This repository currently implements
-**Phase 1** of [IMPLEMENTATION.md](./IMPLEMENTATION.md).
+generation over engineering documents. The repository implements the core
+platform and selected Phase 2 upgrades from [IMPLEMENTATION.md](./IMPLEMENTATION.md).
 
-## Phase 1 capabilities
+## Current capabilities
 
 - One FastAPI backend and React/Tailwind dashboard.
-- Upload and parse PDF, DOCX, and UTF-8 TXT documents.
+- Upload and parse PDF, DOCX, and UTF-8 TXT documents; scanned and low-text PDF
+  pages use Tesseract OCR when available.
 - Preserve extracted page, section, table-row, file metadata, and exact
   engineering values/units in stored chunks.
-- Fixed-size and recursive character chunking with configuration saved per
-  document.
+- Fixed-size and recursive character- or token-based chunking with size, unit,
+  and overlap saved per document.
 - Six selectable RAG modes: `bm25`, `dense`, `hybrid`, `rerank`, `graph`, and
   `agentic`.
 - Ollama adapters configured for `nomic-embed-text` and `qwen2.5:7b`.
@@ -99,10 +100,12 @@ the application has no fake model path. The suite covers extraction, metadata
 preservation, chunking, exact engineering token retrieval, cosine ranking,
 document APIs, and explicit handling of unavailable Ollama.
 
-## Phase 1 limitations
+## Current limitations
 
-- Scanned PDFs need OCR; OCR is not included.
-- Chunk size/overlap are character-based, not token-based.
+- OCR requires the Tesseract system binary and English language data. Upload
+  reports a clear error if OCR is required but unavailable.
+- Token chunking uses the `cl100k_base` tokenizer. Sentence-level, semantic,
+  and structure-aware chunking remain future work.
 - Dense search uses exact cosine scoring over persisted Ollama vectors; FAISS
   indexing is deferred.
 - The reranker is lexical and deterministic, not yet a cross-encoder model.

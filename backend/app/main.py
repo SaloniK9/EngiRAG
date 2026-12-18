@@ -3,25 +3,30 @@ import sqlite3
 import time
 import uuid
 from pathlib import Path
-from typing import Literal
+from typing import Any, Literal
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response
 from pydantic import BaseModel, Field
 
-from app.chunking.fixed import FixedSizeChunker
-from app.chunking.recursive import RecursiveChunker
+from app.chunking import (
+    ChunkUnit,
+    ChunkingStrategy,
+    expand_retrieved_context,
+    get_chunker,
+    list_chunking_strategies,
+    resolve_chunking_config,
+)
 from app.config import (
     DATABASE_PATH,
     EMBEDDING_MODEL,
     GENERATION_MODEL,
-    get_ollama_timeout_seconds,
     MAX_UPLOAD_BYTES,
     OLLAMA_BASE_URL,
-    UPLOADS_DIR,
+    get_ollama_timeout_seconds,
 )
-from app.domain import Chunk, SearchResult
+from app.domain import Chunk, DocumentSegment, SearchResult
 from app.embeddings.ollama import OllamaClient, OllamaUnavailableError
 from app.ingestion.parser import DocumentParsingError, parse_document
 from app.rag.agentic import route_query
@@ -45,6 +50,22 @@ class ChatRequest(BaseModel):
         "graph",
     ] = "bm25"
     top_k: int = Field(default=5, ge=1, le=20)
+
+
+class RechunkRequest(BaseModel):
+    chunking_strategy: ChunkingStrategy = "fixed"
+    chunk_unit: ChunkUnit = "chars"
+    chunk_size: int | None = None
+    chunk_overlap: int | None = None
+    overlap: int | None = None
+    max_chunk_size: int | None = None
+    preserve_tables: bool | None = None
+    similarity_threshold: float | None = None
+    parent_chunk_size: int | None = None
+    child_chunk_size: int | None = None
+    child_overlap: int | None = None
+    window_size: int | None = None
+    context_prompt_mode: str | None = None
 
 
 def create_app(
@@ -89,18 +110,28 @@ def create_app(
             },
         }
 
+    @application.get("/api/chunking/strategies")
+    @application.get("/chunking/strategies")
+    def chunking_strategies() -> list[dict[str, object]]:
+        return list_chunking_strategies()
+
     @application.post("/api/documents", status_code=201)
     async def upload_document(
         file: UploadFile = File(...),
-        chunking_strategy: Literal["fixed", "recursive"] = Form("fixed"),
-        chunk_size: int = Form(default=1000, ge=1, le=10000),
-        chunk_overlap: int = Form(default=150, ge=0, le=9999),
+        chunking_strategy: ChunkingStrategy = Form("fixed"),
+        chunk_unit: ChunkUnit = Form("chars"),
+        chunk_size: int | None = Form(default=None),
+        chunk_overlap: int | None = Form(default=None),
+        overlap: int | None = Form(default=None),
+        max_chunk_size: int | None = Form(default=None),
+        preserve_tables: bool | None = Form(default=None),
+        similarity_threshold: float | None = Form(default=None),
+        parent_chunk_size: int | None = Form(default=None),
+        child_chunk_size: int | None = Form(default=None),
+        child_overlap: int | None = Form(default=None),
+        window_size: int | None = Form(default=None),
+        context_prompt_mode: str | None = Form(default=None),
     ) -> dict[str, object]:
-        if chunk_overlap >= chunk_size:
-            raise HTTPException(
-                status_code=422,
-                detail="chunk_overlap must be less than chunk_size.",
-            )
         name = Path(file.filename or "").name
         file_bytes = await file.read(MAX_UPLOAD_BYTES + 1)
         if len(file_bytes) > MAX_UPLOAD_BYTES:
@@ -109,20 +140,25 @@ def create_app(
                 detail=f"File exceeds the {MAX_UPLOAD_BYTES // (1024 * 1024)} MB limit.",
             )
         document_id = str(uuid.uuid4())
-        try:
-            segments, metadata = parse_document(document_id, name, file_bytes)
-            chunker = (
-                FixedSizeChunker()
-                if chunking_strategy == "fixed"
-                else RecursiveChunker()
-            )
-            chunks = chunker.chunk(segments, chunk_size, chunk_overlap)
-        except DocumentParsingError as error:
-            raise HTTPException(status_code=422, detail=str(error)) from error
-        except ValueError as error:
-            raise HTTPException(status_code=422, detail=str(error)) from error
-        if not chunks:
-            raise HTTPException(status_code=422, detail="No document chunks were created.")
+        segments, metadata, chunks, resolved = _parse_and_chunk(
+            document_id=document_id,
+            name=name,
+            file_bytes=file_bytes,
+            ollama=model_client,
+            chunking_strategy=chunking_strategy,
+            chunk_unit=chunk_unit,
+            chunk_size=chunk_size,
+            chunk_overlap=chunk_overlap,
+            overlap=overlap,
+            max_chunk_size=max_chunk_size,
+            preserve_tables=preserve_tables,
+            similarity_threshold=similarity_threshold,
+            parent_chunk_size=parent_chunk_size,
+            child_chunk_size=child_chunk_size,
+            child_overlap=child_overlap,
+            window_size=window_size,
+            context_prompt_mode=context_prompt_mode,
+        )
 
         content_hash = hashlib.sha256(file_bytes).hexdigest()
         file_path = repo.uploads_dir / f"{document_id}{Path(name).suffix.lower()}"
@@ -135,14 +171,64 @@ def create_app(
                 metadata={**metadata, "sha256": content_hash},
                 segments=segments,
                 chunks=chunks,
-                chunking_strategy=chunking_strategy,
-                chunk_size=chunk_size,
-                chunk_overlap=chunk_overlap,
+                chunking_strategy=resolved.strategy,
+                chunk_size=resolved.chunk_size,
+                chunk_overlap=resolved.chunk_overlap,
+                chunk_unit=resolved.chunk_unit,
+                chunking_params=resolved.persisted_params,
             )
         except (OSError, sqlite3.Error):
             file_path.unlink(missing_ok=True)
             raise
         return {"document": document}
+
+    @application.post("/api/documents/{document_id}/rechunk")
+    def rechunk_document(
+        document_id: str,
+        request: RechunkRequest,
+    ) -> dict[str, object]:
+        existing = repo.get_document(document_id)
+        if existing is None:
+            raise HTTPException(status_code=404, detail="Document not found.")
+        file_path = repo.get_document_file_path(document_id)
+        if file_path is None or not file_path.is_file():
+            raise HTTPException(
+                status_code=404,
+                detail="Stored document source file was not found.",
+            )
+        file_bytes = file_path.read_bytes()
+        segments, _, chunks, resolved = _parse_and_chunk(
+            document_id=document_id,
+            name=str(existing["name"]),
+            file_bytes=file_bytes,
+            ollama=model_client,
+            chunking_strategy=request.chunking_strategy,
+            chunk_unit=request.chunk_unit,
+            chunk_size=request.chunk_size,
+            chunk_overlap=request.chunk_overlap,
+            overlap=request.overlap,
+            max_chunk_size=request.max_chunk_size,
+            preserve_tables=request.preserve_tables,
+            similarity_threshold=request.similarity_threshold,
+            parent_chunk_size=request.parent_chunk_size,
+            child_chunk_size=request.child_chunk_size,
+            child_overlap=request.child_overlap,
+            window_size=request.window_size,
+            context_prompt_mode=request.context_prompt_mode,
+        )
+        updated = repo.replace_document_chunks(
+            document_id=document_id,
+            segments=segments,
+            chunks=chunks,
+            chunking_strategy=resolved.strategy,
+            chunk_size=resolved.chunk_size,
+            chunk_overlap=resolved.chunk_overlap,
+            chunk_unit=resolved.chunk_unit,
+            chunking_params=resolved.persisted_params,
+        )
+        if updated is None:
+            raise HTTPException(status_code=404, detail="Document not found.")
+        return {"document": updated}
 
     @application.get("/api/documents")
     def list_documents() -> list[dict[str, object]]:
@@ -159,6 +245,11 @@ def create_app(
                 "page_number": chunk.page_number,
                 "section_heading": chunk.section_heading,
                 "source_location": chunk.source_location,
+                "chunking_strategy": chunk.chunking_strategy,
+                "parent_id": chunk.parent_id,
+                "parent_content": chunk.parent_content,
+                "raw_content": chunk.raw_content,
+                "ordinal": chunk.ordinal,
                 "metadata": chunk.metadata,
             }
             for chunk in repo.get_chunks()
@@ -216,6 +307,9 @@ def create_app(
             if not results:
                 agent_trace = ["graph:no_entities", "fallback:bm25"]
                 results = BM25Retriever().retrieve(query, chunks, request.top_k)
+
+        documents_by_id = {doc["id"]: doc for doc in repo.list_documents()}
+        results = expand_retrieved_context(results, chunks, documents_by_id)
         retrieval_latency_ms = (time.perf_counter() - retrieval_started) * 1000
 
         generation_started = time.perf_counter()
@@ -245,6 +339,9 @@ def create_app(
                     "section_heading": result.chunk.section_heading,
                     "source_location": result.chunk.source_location,
                     "content": result.chunk.content,
+                    "parent_id": result.chunk.parent_id,
+                    "raw_content": result.chunk.raw_content,
+                    "matched_content": result.chunk.metadata.get("matched_content"),
                     "score": result.score,
                 }
                 for index, result in enumerate(results, start=1)
@@ -257,6 +354,62 @@ def create_app(
         }
 
     return application
+
+
+def _parse_and_chunk(
+    *,
+    document_id: str,
+    name: str,
+    file_bytes: bytes,
+    ollama: OllamaClient,
+    chunking_strategy: ChunkingStrategy,
+    chunk_unit: ChunkUnit,
+    chunk_size: int | None,
+    chunk_overlap: int | None,
+    overlap: int | None,
+    max_chunk_size: int | None,
+    preserve_tables: bool | None,
+    similarity_threshold: float | None,
+    parent_chunk_size: int | None,
+    child_chunk_size: int | None,
+    child_overlap: int | None,
+    window_size: int | None,
+    context_prompt_mode: str | None,
+) -> tuple[list[DocumentSegment], dict[str, str], list[Chunk], Any]:
+    try:
+        resolved = resolve_chunking_config(
+            chunking_strategy,
+            chunk_unit,
+            chunk_size=chunk_size,
+            chunk_overlap=chunk_overlap,
+            overlap=overlap,
+            max_chunk_size=max_chunk_size,
+            preserve_tables=preserve_tables,
+            similarity_threshold=similarity_threshold,
+            parent_chunk_size=parent_chunk_size,
+            child_chunk_size=child_chunk_size,
+            child_overlap=child_overlap,
+            window_size=window_size,
+            context_prompt_mode=context_prompt_mode,
+        )
+        segments, metadata = parse_document(document_id, name, file_bytes)
+        chunker = get_chunker(resolved.strategy, ollama=ollama)
+        chunks = chunker.chunk(
+            segments,
+            resolved.chunk_size,
+            resolved.chunk_overlap,
+            chunk_unit=resolved.chunk_unit,
+            **resolved.options,
+        )
+    except OllamaUnavailableError as error:
+        raise HTTPException(status_code=503, detail=str(error)) from error
+    except DocumentParsingError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+    if not chunks:
+        raise HTTPException(status_code=422, detail="No document chunks were created.")
+    return segments, metadata, chunks, resolved
 
 
 def _dense_retrieve(

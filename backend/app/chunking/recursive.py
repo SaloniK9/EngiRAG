@@ -1,19 +1,32 @@
-from app.chunking.base import chunk_table_rows, create_chunk
-from app.chunking.fixed import _validate_sizes
+from typing import Any
+
+from app.chunking.base import (
+    ChunkUnit,
+    chunk_table_rows,
+    create_chunk,
+    measure_text,
+    split_text,
+    tail_text,
+    validate_sizes,
+)
 from app.domain import Chunk, DocumentSegment
 
 
 class RecursiveChunker:
+    """Split document segments recursively along hierarchical boundaries."""
+
     strategy = "recursive"
     separators = ("\n\n", "\n", ". ", " ", "")
 
     def chunk(
         self,
         segments: list[DocumentSegment],
-        chunk_size: int,
-        chunk_overlap: int,
+        chunk_size: int = 1000,
+        chunk_overlap: int = 150,
+        chunk_unit: ChunkUnit = "chars",
+        **options: Any,
     ) -> list[Chunk]:
-        _validate_sizes(chunk_size, chunk_overlap)
+        validate_sizes(chunk_size, chunk_overlap)
         chunks: list[Chunk] = []
         ordinal = 0
         content_limit = chunk_size - chunk_overlap
@@ -25,6 +38,7 @@ class RecursiveChunker:
                     chunk_overlap,
                     self.strategy,
                     ordinal,
+                    chunk_unit,
                 )
                 chunks.extend(table_chunks)
                 ordinal += len(table_chunks)
@@ -33,31 +47,39 @@ class RecursiveChunker:
                 segment.content,
                 content_limit,
                 self.separators,
+                chunk_unit,
             )
             previous = ""
             for part in parts:
-                text = part if not previous or chunk_overlap == 0 else (
-                    previous[-chunk_overlap:] + part
-                )
+                overlap = tail_text(previous, chunk_overlap, chunk_unit)
+                text = overlap + part
+                while overlap and measure_text(text, chunk_unit) > chunk_size:
+                    overlap = tail_text(overlap, max(0, chunk_overlap - 1), chunk_unit)
+                    text = overlap + part
                 chunks.append(create_chunk(segment, text, self.strategy, ordinal))
                 ordinal += 1
                 previous = text
         return chunks
 
 
-def _split_recursively(text: str, limit: int, separators: tuple[str, ...]) -> list[str]:
-    if len(text) <= limit:
+def _split_recursively(
+    text: str,
+    limit: int,
+    separators: tuple[str, ...],
+    chunk_unit: ChunkUnit = "chars",
+) -> list[str]:
+    if measure_text(text, chunk_unit) <= limit:
         return [text.strip()] if text.strip() else []
     if not separators:
-        return [text[start : start + limit].strip() for start in range(0, len(text), limit)]
+        return split_text(text, limit, 0, chunk_unit)
 
     separator = separators[0]
     if not separator:
-        parts = [text[index : index + limit] for index in range(0, len(text), limit)]
+        parts = split_text(text, limit, 0, chunk_unit)
     else:
         parts = text.split(separator)
         if len(parts) == 1:
-            return _split_recursively(text, limit, separators[1:])
+            return _split_recursively(text, limit, separators[1:], chunk_unit)
         parts = [
             part + (separator if index < len(parts) - 1 else "")
             for index, part in enumerate(parts)
@@ -66,13 +88,13 @@ def _split_recursively(text: str, limit: int, separators: tuple[str, ...]) -> li
     merged: list[str] = []
     current = ""
     for part in parts:
-        if len(part) > limit:
+        if measure_text(part, chunk_unit) > limit:
             if current.strip():
                 merged.append(current.strip())
                 current = ""
-            merged.extend(_split_recursively(part, limit, separators[1:]))
+            merged.extend(_split_recursively(part, limit, separators[1:], chunk_unit))
             continue
-        if current and len(current) + len(part) > limit:
+        if current and measure_text(current + part, chunk_unit) > limit:
             merged.append(current.strip())
             current = ""
         current += part

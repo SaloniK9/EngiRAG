@@ -3,6 +3,7 @@ from io import BytesIO
 import pymupdf
 from docx import Document
 
+from app.ingestion import parser
 from app.ingestion.parser import DocumentParsingError, parse_document
 
 
@@ -61,3 +62,62 @@ def test_parser_rejects_unsupported_and_invalid_files() -> None:
         except DocumentParsingError:
             continue
         raise AssertionError(f"{name} should not have parsed.")
+
+
+def test_pdf_parser_uses_ocr_for_pages_without_extractable_text(monkeypatch) -> None:
+    document = pymupdf.open()
+    document.new_page()
+    pdf_bytes = document.tobytes()
+    document.close()
+    ocr_block = (0, 0, 500, 40, "Rated pressure: 10 MPa", 0, 0)
+    ocr_calls = []
+
+    def fake_ocr(page):
+        ocr_calls.append(page.number)
+        return [ocr_block]
+
+    monkeypatch.setattr(parser, "_ocr_page_blocks", fake_ocr)
+
+    segments, _ = parse_document("scan", "scan.pdf", pdf_bytes)
+
+    assert ocr_calls == [0]
+    assert len(segments) == 1
+    assert segments[0].page_number == 1
+    assert segments[0].document_id == "scan"
+    assert "Rated pressure: 10 MPa" in segments[0].content
+
+
+def test_pdf_parser_reports_ocr_failure_for_scanned_pages(monkeypatch) -> None:
+    document = pymupdf.open()
+    document.new_page()
+    pdf_bytes = document.tobytes()
+    document.close()
+
+    def missing_ocr(page):
+        raise RuntimeError("Tesseract not found")
+
+    monkeypatch.setattr(parser, "_ocr_page_blocks", missing_ocr)
+
+    try:
+        parse_document("scan", "scan.pdf", pdf_bytes)
+    except DocumentParsingError as error:
+        assert "Tesseract OCR binary" in str(error)
+        assert "page 1" in str(error)
+    else:
+        raise AssertionError("A scanned PDF without OCR must fail explicitly.")
+
+
+def test_pdf_parser_surfaces_warning_when_ocr_finds_no_text(monkeypatch) -> None:
+    document = pymupdf.open()
+    document.new_page()
+    page = document.new_page()
+    page.insert_text((72, 72), "This page contains enough native text for extraction.")
+    pdf_bytes = document.tobytes()
+    document.close()
+    monkeypatch.setattr(parser, "_ocr_page_blocks", lambda page: [])
+
+    segments, metadata = parse_document("scan", "scan.pdf", pdf_bytes)
+
+    assert len(segments) == 1
+    assert segments[0].page_number == 2
+    assert metadata["ocr_warning"] == "OCR returned no text on page 1."

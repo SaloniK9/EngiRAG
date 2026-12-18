@@ -109,6 +109,10 @@ Use PyMuPDF or Docling for document extraction.
 
 Preserve document structure wherever possible.
 
+Use OCR on pages with little or no extractable text. Surface missing OCR
+executables or OCR failures instead of silently skipping scanned content, while
+preserving page numbers and extracted engineering values.
+
 ### Important engineering-specific requirement
 
 Engineering documents frequently contain tables, specifications, equations and numerical measurements.
@@ -133,6 +137,7 @@ Implement five independently selectable chunking strategies.
 - Divide documents into fixed token or character lengths.
 - Configurable chunk size.
 - Configurable overlap.
+- Persist the selected `chunk_unit` (`chars` or `tokens`) with each document.
 
 ### B. Sentence-level Chunking
 - Split text into individual sentences.

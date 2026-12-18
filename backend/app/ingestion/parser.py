@@ -11,6 +11,7 @@ from app.domain import DocumentSegment
 
 SUPPORTED_EXTENSIONS = {".pdf", ".docx", ".txt"}
 _NUMBERED_HEADING = re.compile(r"^\s*\d+(?:\.\d+)*[.)]?\s+\S")
+_MINIMUM_PAGE_TEXT_CHARACTERS = 20
 
 
 class DocumentParsingError(ValueError):
@@ -48,15 +49,43 @@ def _parse_pdf(
         raise DocumentParsingError(f"Could not read the PDF: {error}") from error
 
     segments: list[DocumentSegment] = []
+    ocr_warnings: list[str] = []
     current_section: str | None = None
     try:
         for page_index, page in enumerate(document):
             page_number = page_index + 1
+            text_blocks = page.get_text("blocks", sort=True)
+            native_text_length = sum(
+                len(str(block[4]).strip())
+                for block in text_blocks
+                if len(block) >= 5 and str(block[4]).strip()
+            )
+            if native_text_length < _MINIMUM_PAGE_TEXT_CHARACTERS:
+                try:
+                    ocr_blocks = _ocr_page_blocks(page)
+                except (OSError, RuntimeError) as error:
+                    raise DocumentParsingError(
+                        f"OCR failed on PDF page {page_number}. Install the Tesseract "
+                        "OCR binary and English language data, then retry. "
+                        f"Details: {error}"
+                    ) from error
+                ocr_text_length = sum(
+                    len(str(block[4]).strip())
+                    for block in ocr_blocks
+                    if len(block) >= 5 and str(block[4]).strip()
+                )
+                if ocr_text_length:
+                    text_blocks = ocr_blocks
+                else:
+                    ocr_warnings.append(
+                        f"OCR returned no text on page {page_number}."
+                    )
+
             tables = page.find_tables().tables
             table_bounds = [table.bbox for table in tables]
             page_items: list[tuple[float, float, str]] = []
 
-            for block in page.get_text("blocks", sort=True):
+            for block in text_blocks:
                 if len(block) < 5 or not str(block[4]).strip():
                     continue
                 x0, y0, x1, y1 = block[:4]
@@ -128,14 +157,20 @@ def _parse_pdf(
             for key, value in (document.metadata or {}).items()
             if value is not None
         }
+        if ocr_warnings:
+            metadata["ocr_warning"] = " ".join(ocr_warnings)
         document.close()
 
     if not segments:
         raise DocumentParsingError(
-            "No extractable text was found in the PDF. Scanned PDFs require OCR, "
-            "which is not included in Phase 1."
+            "No extractable text was found in the PDF, including after OCR."
         )
     return segments, metadata
+
+
+def _ocr_page_blocks(page: pymupdf.Page) -> list[tuple]:
+    text_page = page.get_textpage_ocr(language="eng", dpi=300, full=True)
+    return page.get_text("blocks", textpage=text_page, sort=True)
 
 
 def _parse_docx(

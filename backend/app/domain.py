@@ -24,6 +24,10 @@ class Chunk:
     source_location: str = ""
     chunking_strategy: str = "fixed"
     metadata: dict[str, Any] = field(default_factory=dict)
+    parent_id: str | None = None
+    parent_content: str | None = None
+    raw_content: str | None = None
+    ordinal: int = 0
 
 
 @dataclass(frozen=True)

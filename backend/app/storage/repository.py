@@ -35,7 +35,19 @@ class SQLiteRepository:
                     chunk_count INTEGER NOT NULL,
                     chunking_strategy TEXT NOT NULL,
                     chunk_size INTEGER NOT NULL,
-                    chunk_overlap INTEGER NOT NULL
+                    chunk_overlap INTEGER NOT NULL,
+                    chunk_unit TEXT NOT NULL DEFAULT 'chars',
+                    chunking_params_json TEXT NOT NULL DEFAULT '{}'
+                );
+                CREATE TABLE IF NOT EXISTS parent_chunks (
+                    id TEXT PRIMARY KEY,
+                    document_id TEXT NOT NULL REFERENCES documents(id) ON DELETE CASCADE,
+                    content TEXT NOT NULL,
+                    page_number INTEGER,
+                    section_heading TEXT,
+                    source_location TEXT NOT NULL,
+                    metadata_json TEXT NOT NULL,
+                    ordinal INTEGER NOT NULL DEFAULT 0
                 );
                 CREATE TABLE IF NOT EXISTS chunks (
                     id TEXT PRIMARY KEY,
@@ -46,7 +58,10 @@ class SQLiteRepository:
                     section_heading TEXT,
                     source_location TEXT NOT NULL,
                     chunking_strategy TEXT NOT NULL,
-                    metadata_json TEXT NOT NULL
+                    metadata_json TEXT NOT NULL,
+                    parent_id TEXT,
+                    raw_content TEXT,
+                    ordinal INTEGER NOT NULL DEFAULT 0
                 );
                 CREATE TABLE IF NOT EXISTS chunk_embeddings (
                     chunk_id TEXT NOT NULL REFERENCES chunks(id) ON DELETE CASCADE,
@@ -57,7 +72,35 @@ class SQLiteRepository:
                 );
                 CREATE INDEX IF NOT EXISTS chunks_document_id_idx
                     ON chunks(document_id);
+                CREATE INDEX IF NOT EXISTS parent_chunks_document_id_idx
+                    ON parent_chunks(document_id);
                 """
+            )
+            document_columns = {
+                row["name"] for row in connection.execute("PRAGMA table_info(documents)")
+            }
+            if "chunk_unit" not in document_columns:
+                connection.execute(
+                    "ALTER TABLE documents ADD COLUMN chunk_unit TEXT NOT NULL DEFAULT 'chars'"
+                )
+            if "chunking_params_json" not in document_columns:
+                connection.execute(
+                    "ALTER TABLE documents ADD COLUMN chunking_params_json TEXT NOT NULL DEFAULT '{}'"
+                )
+
+            chunk_columns = {
+                row["name"] for row in connection.execute("PRAGMA table_info(chunks)")
+            }
+            if "parent_id" not in chunk_columns:
+                connection.execute("ALTER TABLE chunks ADD COLUMN parent_id TEXT")
+            if "raw_content" not in chunk_columns:
+                connection.execute("ALTER TABLE chunks ADD COLUMN raw_content TEXT")
+            if "ordinal" not in chunk_columns:
+                connection.execute(
+                    "ALTER TABLE chunks ADD COLUMN ordinal INTEGER NOT NULL DEFAULT 0"
+                )
+            connection.execute(
+                "CREATE INDEX IF NOT EXISTS chunks_parent_id_idx ON chunks(parent_id)"
             )
 
     def add_document(
@@ -71,16 +114,19 @@ class SQLiteRepository:
         chunking_strategy: str,
         chunk_size: int,
         chunk_overlap: int,
+        chunk_unit: str = "chars",
+        chunking_params: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         created_at = datetime.now(timezone.utc).isoformat()
+        resolved_params = dict(chunking_params or {})
         with self._connect() as connection:
             connection.execute(
                 """
                 INSERT INTO documents (
                     id, name, file_path, created_at, metadata_json,
                     segment_count, chunk_count, chunking_strategy,
-                    chunk_size, chunk_overlap
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    chunk_size, chunk_overlap, chunk_unit, chunking_params_json
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     document_id,
@@ -93,30 +139,11 @@ class SQLiteRepository:
                     chunking_strategy,
                     chunk_size,
                     chunk_overlap,
+                    chunk_unit,
+                    json.dumps(resolved_params),
                 ),
             )
-            connection.executemany(
-                """
-                INSERT INTO chunks (
-                    id, document_id, document_name, content, page_number,
-                    section_heading, source_location, chunking_strategy, metadata_json
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-                """,
-                [
-                    (
-                        chunk.id,
-                        chunk.document_id,
-                        chunk.document_name,
-                        chunk.content,
-                        chunk.page_number,
-                        chunk.section_heading,
-                        chunk.source_location,
-                        chunk.chunking_strategy,
-                        json.dumps(chunk.metadata),
-                    )
-                    for chunk in chunks
-                ],
-            )
+            self._insert_chunks(connection, document_id, chunks)
         return {
             "id": document_id,
             "name": name,
@@ -127,7 +154,69 @@ class SQLiteRepository:
             "chunking_strategy": chunking_strategy,
             "chunk_size": chunk_size,
             "chunk_overlap": chunk_overlap,
+            "chunk_unit": chunk_unit,
+            "chunking_params": resolved_params,
         }
+
+    def replace_document_chunks(
+        self,
+        document_id: str,
+        segments: list[DocumentSegment],
+        chunks: list[Chunk],
+        chunking_strategy: str,
+        chunk_size: int,
+        chunk_overlap: int,
+        chunk_unit: str = "chars",
+        chunking_params: dict[str, Any] | None = None,
+    ) -> dict[str, Any] | None:
+        resolved_params = dict(chunking_params or {})
+        with self._connect() as connection:
+            existing = connection.execute(
+                "SELECT id FROM documents WHERE id = ?", (document_id,)
+            ).fetchone()
+            if existing is None:
+                return None
+            connection.execute(
+                "DELETE FROM chunks WHERE document_id = ?", (document_id,)
+            )
+            connection.execute(
+                "DELETE FROM parent_chunks WHERE document_id = ?", (document_id,)
+            )
+            connection.execute(
+                """
+                UPDATE documents
+                SET segment_count = ?,
+                    chunk_count = ?,
+                    chunking_strategy = ?,
+                    chunk_size = ?,
+                    chunk_overlap = ?,
+                    chunk_unit = ?,
+                    chunking_params_json = ?
+                WHERE id = ?
+                """,
+                (
+                    len(segments),
+                    len(chunks),
+                    chunking_strategy,
+                    chunk_size,
+                    chunk_overlap,
+                    chunk_unit,
+                    json.dumps(resolved_params),
+                    document_id,
+                ),
+            )
+            self._insert_chunks(connection, document_id, chunks)
+            row = connection.execute(
+                "SELECT * FROM documents WHERE id = ?", (document_id,)
+            ).fetchone()
+        return self._document_from_row(row) if row else None
+
+    def get_document_file_path(self, document_id: str) -> Path | None:
+        with self._connect() as connection:
+            row = connection.execute(
+                "SELECT file_path FROM documents WHERE id = ?", (document_id,)
+            ).fetchone()
+        return Path(row["file_path"]) if row else None
 
     def list_documents(self) -> list[dict[str, Any]]:
         with self._connect() as connection:
@@ -146,7 +235,12 @@ class SQLiteRepository:
     def get_chunks(self) -> list[Chunk]:
         with self._connect() as connection:
             rows = connection.execute(
-                "SELECT * FROM chunks ORDER BY document_id, id"
+                """
+                SELECT c.*, p.content AS parent_content
+                FROM chunks c
+                LEFT JOIN parent_chunks p ON c.parent_id = p.id
+                ORDER BY c.document_id, c.ordinal, c.id
+                """
             ).fetchall()
         return [self._chunk_from_row(row) for row in rows]
 
@@ -195,7 +289,68 @@ class SQLiteRepository:
         return str(row["file_path"])
 
     @staticmethod
+    def _insert_chunks(
+        connection: sqlite3.Connection,
+        document_id: str,
+        chunks: list[Chunk],
+    ) -> None:
+        parents: dict[str, tuple[Any, ...]] = {}
+        for index, chunk in enumerate(chunks):
+            if chunk.parent_id and chunk.parent_content and chunk.parent_id not in parents:
+                parents[chunk.parent_id] = (
+                    chunk.parent_id,
+                    document_id,
+                    chunk.parent_content,
+                    chunk.page_number,
+                    chunk.section_heading,
+                    chunk.source_location,
+                    json.dumps(chunk.metadata),
+                    index,
+                )
+        if parents:
+            connection.executemany(
+                """
+                INSERT OR IGNORE INTO parent_chunks (
+                    id, document_id, content, page_number, section_heading,
+                    source_location, metadata_json, ordinal
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                list(parents.values()),
+            )
+        connection.executemany(
+            """
+            INSERT INTO chunks (
+                id, document_id, document_name, content, page_number,
+                section_heading, source_location, chunking_strategy,
+                metadata_json, parent_id, raw_content, ordinal
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            [
+                (
+                    chunk.id,
+                    chunk.document_id,
+                    chunk.document_name,
+                    chunk.content,
+                    chunk.page_number,
+                    chunk.section_heading,
+                    chunk.source_location,
+                    chunk.chunking_strategy,
+                    json.dumps(chunk.metadata),
+                    chunk.parent_id,
+                    chunk.raw_content,
+                    chunk.ordinal if chunk.ordinal else index,
+                )
+                for index, chunk in enumerate(chunks)
+            ],
+        )
+
+    @staticmethod
     def _document_from_row(row: sqlite3.Row) -> dict[str, Any]:
+        params_raw = (
+            row["chunking_params_json"]
+            if "chunking_params_json" in row.keys()
+            else "{}"
+        )
         return {
             "id": row["id"],
             "name": row["name"],
@@ -206,10 +361,13 @@ class SQLiteRepository:
             "chunking_strategy": row["chunking_strategy"],
             "chunk_size": row["chunk_size"],
             "chunk_overlap": row["chunk_overlap"],
+            "chunk_unit": row["chunk_unit"],
+            "chunking_params": json.loads(params_raw or "{}"),
         }
 
     @staticmethod
     def _chunk_from_row(row: sqlite3.Row) -> Chunk:
+        keys = set(row.keys())
         return Chunk(
             id=row["id"],
             document_id=row["document_id"],
@@ -220,4 +378,8 @@ class SQLiteRepository:
             source_location=row["source_location"],
             chunking_strategy=row["chunking_strategy"],
             metadata=json.loads(row["metadata_json"]),
+            parent_id=row["parent_id"] if "parent_id" in keys else None,
+            parent_content=row["parent_content"] if "parent_content" in keys else None,
+            raw_content=row["raw_content"] if "raw_content" in keys else None,
+            ordinal=row["ordinal"] if "ordinal" in keys else 0,
         )
