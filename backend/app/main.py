@@ -22,7 +22,9 @@ from app.chunking import (
 from app.config import (
     DATABASE_PATH,
     EMBEDDING_MODEL,
+    GENERATION_PROVIDER,
     GENERATION_MODEL,
+    GEMINI_MODEL,
     MAX_UPLOAD_BYTES,
     OLLAMA_BASE_URL,
     get_ollama_timeout_seconds,
@@ -39,6 +41,8 @@ from app.embeddings import (
 )
 from app.ingestion.parser import DocumentParsingError, parse_document
 from app.generation import (
+    GeminiClient,
+    GeminiUnavailableError,
     GenerationFormatError,
     ResolvedGenerationConfig,
     VerifierUnavailableError,
@@ -231,6 +235,8 @@ def create_app(
     multi_vector_generator: Callable[[Chunk], list[str]] | None = None,
     hhem_model_loader: Callable[[str], Any] | None = None,
     hhem_score_fn: Callable[[list[tuple[str, str]]], list[float]] | None = None,
+    generation_provider: str | None = None,
+    gemini: GeminiClient | None = None,
 ) -> FastAPI:
     resolved_data_dir = data_dir or DATABASE_PATH.parent
     repo = repository or SQLiteRepository(
@@ -243,6 +249,18 @@ def create_app(
         GENERATION_MODEL,
         timeout=get_ollama_timeout_seconds(),
     )
+    resolved_generation_provider = generation_provider or GENERATION_PROVIDER
+    if resolved_generation_provider not in {"ollama", "gemini"}:
+        raise ValueError("RAG_GENERATION_PROVIDER must be 'ollama' or 'gemini'.")
+    gemini_client = (
+        gemini
+        or (GeminiClient(GEMINI_MODEL) if resolved_generation_provider == "gemini" else None)
+    )
+    configured_generation_model = (
+        gemini_client.model
+        if resolved_generation_provider == "gemini" and gemini_client is not None
+        else model_client.generation_model
+    )
     application = FastAPI(
         title="Engineering RAG",
         version="0.1.0",
@@ -250,6 +268,7 @@ def create_app(
     )
     application.state.repository = repo
     application.state.ollama = model_client
+    application.state.gemini = gemini_client
     application.add_middleware(
         CORSMiddleware,
         allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
@@ -265,8 +284,9 @@ def create_app(
             "ollama": model_client.health(),
             "configured_models": {
                 "embedding": model_client.embedding_model,
-                "generation": model_client.generation_model,
+                "generation": configured_generation_model,
             },
+            "generation_provider": resolved_generation_provider,
         }
 
     @application.get("/api/chunking/strategies")
@@ -304,9 +324,12 @@ def create_app(
             else None
         )
         return list_generation_options(
-            configured_generation_model=model_client.generation_model,
+            configured_generation_model=configured_generation_model,
             available_ollama_models=(
-                list(available_models) if isinstance(available_models, list) else None
+                list(available_models)
+                if resolved_generation_provider == "ollama"
+                and isinstance(available_models, list)
+                else []
             ),
         )
 
@@ -505,7 +528,7 @@ def create_app(
         resolved_retrieval = _validate_request_retrieval_params(request)
         resolved_post = _validate_request_post_retrieval(request)
         resolved_generation = _validate_request_generation(
-            request, default_model=model_client.generation_model
+            request, default_model=configured_generation_model
         )
         _validate_request_vector_params(request)
 
@@ -633,7 +656,7 @@ def create_app(
         resolved_retrieval = _validate_request_retrieval_params(request)
         resolved_post = _validate_request_post_retrieval(request)
         resolved_generation = _validate_request_generation(
-            request, default_model=model_client.generation_model
+            request, default_model=configured_generation_model
         )
         _validate_request_vector_params(request)
 
@@ -708,7 +731,9 @@ def create_app(
         try:
             generator = get_generator(
                 resolved_generation.prompt_template,
+                provider=resolved_generation_provider,
                 ollama=model_client,
+                gemini=gemini_client,
             )
             generated = generator.generate(
                 query,
@@ -717,7 +742,7 @@ def create_app(
                 temperature=resolved_generation.temperature,
                 context_window_tokens=resolved_generation.context_window_tokens,
             )
-        except OllamaUnavailableError as error:
+        except (OllamaUnavailableError, GeminiUnavailableError) as error:
             raise HTTPException(status_code=503, detail=str(error)) from error
         except GenerationFormatError as error:
             raise HTTPException(status_code=502, detail=str(error)) from error

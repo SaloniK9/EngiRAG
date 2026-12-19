@@ -82,8 +82,8 @@ were equivalent.
 ## Run
 
 Requirements: the repository's existing Python environment, the ten exact
-source PDFs, and a reachable local Ollama instance with `qwen2.5:7b` and
-`nomic-embed-text` available.
+source PDFs, a reachable local Ollama instance with `qwen2.5:7b` and
+`nomic-embed-text` available, and Tesseract OCR on `PATH` for scanned pages.
 
 From PowerShell at the repository root:
 
@@ -101,6 +101,37 @@ smoke test and marks its output `partial`; partial output is not the baseline
 result. The runner uses the existing document parser, recursive chunker, dense
 retriever, and Naive RAG prompt. It does not update the live application
 database.
+
+## Retrieval-only matrix
+
+`backend/benchmarks/retrieval_matrix.py` tests the frozen 50-question set
+without generating answers. It reuses the app's parser, chunkers, retrievers,
+and isolated temporary indexes. By default, it screens all registered
+chunking and retrieval strategies, and embedding models installed in local
+Ollama. Nomic Matryoshka dimensions are evaluated independently. It writes
+per-question results plus overall and question-category Recall@5, MRR, nDCG@5,
+and retrieval latency to JSON and CSV.
+
+Strategies that require generation during retrieval (`self_query`,
+`multi_vector`, `iterative`) and SPLADE-dependent strategies (`sparse`,
+`dense_sparse`) are recorded as skipped in this stage. Optional
+Sentence Transformers and SPLADE models are not downloaded or assumed
+available. Use `--question-ids ERAG-003` to smoke-test a particular question
+without indexing unrelated PDFs, or use a small limit:
+
+```powershell
+Set-Location backend
+..\.venv\Scripts\python.exe -m benchmarks.retrieval_matrix `
+  --dataset ..\evaluation_dataset\questions_v0.1.json `
+  --source-dir ..\Engineering-RAG-Documents `
+  --output ..\experiments\retrieval_matrix_results.json `
+  --csv ..\experiments\retrieval_matrix_results.csv `
+  --limit 3
+```
+
+Remove `--limit 3` for the complete frozen-set retrieval screen. This stage
+does not score answer correctness; run generation evaluation separately on the
+top retrieval configurations after selecting a safe generation provider.
 
 Validate the deliverables and run the benchmark tests from the repository root:
 

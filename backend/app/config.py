@@ -11,6 +11,8 @@ UPLOADS_DIR = DATA_DIR / "uploads"
 OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434").rstrip("/")
 EMBEDDING_MODEL = os.getenv("RAG_EMBEDDING_MODEL", "nomic-embed-text")
 GENERATION_MODEL = os.getenv("RAG_GENERATION_MODEL", "qwen2.5:7b")
+GENERATION_PROVIDER = os.getenv("RAG_GENERATION_PROVIDER", "ollama").strip().casefold()
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-helium")
 MAX_UPLOAD_BYTES = 20 * 1024 * 1024
 DEFAULT_OLLAMA_TIMEOUT_SECONDS = 600
 

@@ -34,34 +34,44 @@ Which RAG pipeline configuration performs best for engineering documents, under 
 | Frontend | React + Tailwind CSS |
 | Backend | Python + FastAPI |
 | PDF Processing | PyMuPDF / Docling |
-| LLM Runtime | Ollama |
-| Generation Model | Qwen2.5 7B |
+| LLM Runtime | Ollama; optional Gemini API generation |
+| Generation Model | Qwen2.5 7B by default; configurable Gemini model |
 | Embedding Model | nomic-embed-text |
-| Additional Embeddings | BGE-small, MiniLM |
-| Vector Database | FAISS initially |
+| Additional Embeddings | `mxbai-embed-large`, MiniLM, MPNet, multi-QA MiniLM, SPLADE |
+| Vector Stores | SQLite exact search, FAISS, Chroma |
 | Keyword Retrieval | BM25 / rank-bm25 |
 | Dense Retrieval | Sentence Transformers / Ollama |
 | Hybrid Retrieval | BM25 + Dense using RRF - implemented |
-| Reranking | Lexical reranking now; BGE Cross-Encoder planned |
+| Reranking | Lexical, cross-encoder, and Ollama LLM rerankers |
 | Evaluation | RAGAS + Custom Metrics |
 | Experiment Tracking | CSV / JSON; MLflow optional |
 | Deployment | Microsoft Azure |
 
 Keep the implementation modular so individual technologies can be replaced without rewriting the complete application.
 
-## 2.1 Implemented RAG Modes
+## 2.1 Implemented Retrieval Strategies
 
-The application currently implements the following selectable modes:
+The application currently exposes these retrieval strategies:
 
-- `bm25`: keyword/sparse retrieval.
-- `dense`: Ollama embedding cosine-similarity retrieval.
+- `bm25`: keyword retrieval with engineering-reference normalization.
+- `dense`: cosine-similarity search using the selected dense embedder.
+- `sparse`: learned sparse SPLADE retrieval.
 - `hybrid`: BM25 and dense retrieval fused with Reciprocal Rank Fusion.
-- `rerank`: hybrid candidate retrieval followed by the local lexical reranker.
+- `dense_sparse`: dense and SPLADE rankings fused with RRF.
+- `rerank`: hybrid candidates followed by lexical, cross-encoder, or Ollama
+  reranking.
+- `mmr`: maximal marginal relevance over dense candidates.
+- `self_query`: Ollama query interpretation and metadata filtering.
+- `multi_vector`: searches generated summaries/questions and returns parent
+  chunk text.
+- `ensemble`: weighted score fusion across configured retrievers.
+- `iterative`: bounded retrieval and Ollama reasoning steps.
 - `agentic`: bounded deterministic routing to hybrid, dense, graph, and BM25 tools.
 - `graph`: engineering identifier and numeric-unit entity overlap with BM25 fallback.
 
-The reranker is currently lexical and offline. It is not yet a trained cross-encoder.
-Graph RAG is currently an in-memory entity/co-occurrence index, not a graph database.
+Graph retrieval is an in-memory entity-overlap index, not a graph database or a
+relationship-extraction pipeline. These retrieval strategies do not imply that
+all planned RAG architectures or evaluation workflows are complete.
 
 ---
 
@@ -131,34 +141,50 @@ Each extracted document should retain:
 
 ## 5. Chunking Module
 
-Implement five independently selectable chunking strategies.
+The backend and configuration UI currently implement nine selectable
+strategies. All use the common chunker interface and retain source metadata.
 
 ### A. Fixed-size Chunking
-- Divide documents into fixed token or character lengths.
-- Configurable chunk size.
-- Configurable overlap.
-- Persist the selected `chunk_unit` (`chars` or `tokens`) with each document.
+- Splits into character- or token-sized windows with configurable overlap.
+- Keeps table rows together and persists `chunk_unit` (`chars` or `tokens`).
 
-### B. Sentence-level Chunking
-- Split text into individual sentences.
-- Support grouping adjacent sentences.
-- Preserve sentence boundaries.
+### B. Recursive Chunking
+- Splits hierarchically on paragraphs, lines, and sentence boundaries before
+  falling back to smaller spans.
+- Supports character/token sizing and overlap.
 
-### C. Recursive Chunking
-- Use hierarchical separators.
-- Preserve paragraphs and sentence boundaries wherever possible.
-- Configurable chunk size and overlap.
+### C. Sliding-window Chunking
+- Builds fixed-size character/token windows with configurable overlap, commonly
+  using a larger overlap than fixed-size chunking.
 
-### D. Semantic Chunking
-- Group sentences according to semantic similarity.
-- Use embeddings to identify topic boundaries.
-- Configurable similarity threshold.
+### D. Sentence Chunking
+- Packs complete sentences within the configured size budget and preserves
+  sentence boundaries where possible.
 
 ### E. Structure-aware Chunking
-- Use headings, sections and subsections.
-- Preserve relationships between headings and associated content.
-- Keep tables and technical specifications together.
-- Retain document hierarchy in metadata.
+- Uses headings/sections and keeps engineering tables together.
+
+### F. Semantic Chunking
+- Groups adjacent sentences using cosine similarity between Ollama sentence
+  embeddings, with a configurable threshold and maximum chunk size.
+- Requires a running Ollama embedding model.
+
+### G. Parent-child Chunking
+- Splits parent sections into smaller indexed children and preserves parent
+  text for retrieval context.
+
+### H. Sentence-window Chunking
+- Indexes individual sentences and expands matching results to a configurable
+  neighboring sentence window.
+
+### I. Contextual Chunking
+- Uses recursive chunks and prepends an Ollama-generated situating context.
+- Stores original chunk text separately; `context_prompt_mode=off` keeps raw
+  text and avoids Ollama calls.
+
+Chunk sizes use characters or the `cl100k_base` tokenizer where the strategy
+supports size units. Sentence-window size is measured in sentences. Contextual
+and semantic chunking require Ollama unless contextual mode is off.
 
 ### Implementation requirements
 
@@ -174,11 +200,21 @@ Implement five independently selectable chunking strategies.
 
 Implement a configurable embedding interface.
 
-Initial embedding models:
+The registry currently provides these embedding models:
 
-1. nomic-embed-text (Ollama).
-2. BAAI/bge-small-en-v1.5.
-3. sentence-transformers/all-MiniLM-L6-v2.
+| Model ID | Type | Default dimensions | Notes |
+|---|---|---:|---|
+| `ollama:nomic-embed-text` | Dense, Matryoshka | 768 | Supports truncation to 128, 256, or 512 dimensions. |
+| `ollama:mxbai-embed-large` | Dense | 1024 | Ollama-hosted dense embeddings. |
+| `sentence-transformers/all-MiniLM-L6-v2` | Dense | 384 | Optional local Sentence Transformers provider. |
+| `sentence-transformers/all-mpnet-base-v2` | Dense | 768 | Optional local Sentence Transformers provider. |
+| `sentence-transformers/multi-qa-MiniLM-L6-cos-v1` | Dense | 384 | Optional local Sentence Transformers provider. |
+| `naver/splade-cocondenser-ensembledistil` | Sparse | — | Optional learned sparse vectors via Transformers. |
+
+`BAAI/bge-small-en-v1.5` is not currently registered as an embedding model.
+The BGE cross-encoder is a separate reranker option. Sentence Transformers and
+SPLADE dependencies are optional and are not listed in the minimal backend
+requirements.
 
 Requirements:
 
@@ -449,16 +485,15 @@ Features:
 Provide interactive configuration controls.
 
 **Chunking Strategy**
-- Fixed-size.
-- Sentence-level.
-- Recursive.
-- Semantic.
-- Structure-aware.
+- Fixed-size, recursive, sliding-window, sentence, structure-aware, semantic,
+  parent-child, sentence-window, contextual.
 
 **Embedding Model**
-- nomic-embed-text.
-- BGE-small.
-- MiniLM.
+- `ollama:nomic-embed-text`, `ollama:mxbai-embed-large`.
+- `sentence-transformers/all-MiniLM-L6-v2`,
+  `sentence-transformers/all-mpnet-base-v2`,
+  `sentence-transformers/multi-qa-MiniLM-L6-cos-v1`.
+- `naver/splade-cocondenser-ensembledistil` (learned sparse).
 
 **Retrieval Strategy**
 - BM25.
@@ -680,28 +715,61 @@ The system must work locally before deployment.
 
 Implement incrementally, but keep all phases integrated into the same application.
 
-### Phase 1: Core Foundation
+### Current implementation status
 
-- Repository setup.
-- Frontend and backend setup.
-- Document ingestion.
-- PDF parsing.
-- Fixed-size and recursive chunking.
-- BM25 retrieval.
-- Dense retrieval.
-- Qwen2.5 integration.
-- Basic Naive RAG.
-- Initial document chat.
+- The core document-to-chat pipeline, configuration UI, and initial Phase 2
+  chunking/retrieval capabilities are implemented.
+- Answer generation can use either Ollama or Gemini. Gemini credentials are
+  read from the local `GEMINI_API_KEY` environment variable; tests use a mock
+  client and no live Gemini request has been made.
+- All nine chunking strategies and six embedding registry entries listed above
+  are present in the backend and selectable through its configuration API.
+- Optional Sentence Transformers and SPLADE models still require their
+  provider packages and local model availability; model registry presence
+  alone does not install those dependencies.
+- A retrieval-only matrix runner now screens the frozen question set across
+  supported chunking, available Ollama embedding, and retrieval combinations.
+  It reports category-level Recall@5, MRR, nDCG@5, latency, and skipped
+  configurations. The complete matrix has not yet been run.
+- The answer-quality runner remains a single local Qwen/Nomic baseline; Gemini
+  answer scoring and comparisons between the top retrieval configurations are
+  pending a locally configured replacement API key.
 
-### Phase 2: Modular Pipeline
+### Immediate next step: run the staged frozen-set evaluation
 
-- Sentence-level chunking.
-- Semantic chunking.
-- Structure-aware chunking.
-- Multiple embedding models.
-- Hybrid retrieval using RRF.
-- Reranking.
-- Configuration dashboard.
+1. Revoke the API key that was pasted into chat. Configure a replacement only
+   in the local environment. Set `RAG_GENERATION_PROVIDER=gemini` and
+   smoke-test one `/api/chat` request; Ollama remains needed for default Nomic
+   embeddings and any Ollama-backed retrieval/chunking options.
+2. Make Tesseract OCR available, then run the new retrieval matrix against all
+   50 unchanged v0.1 questions. The full corpus currently fails ingestion on
+   `01_LM358.pdf` page 50 without Tesseract. Record unsupported combinations
+   and reasons rather than treating them as tested.
+3. Generate answers with Gemini for the top 3–5 retrieval configurations, then
+   report retrieval scores, lexical correctness/faithfulness proxies,
+   numerical-unit checks, latency, and limitations separately. Do not treat
+   lexical proxies as human-verified accuracy.
+
+### Phase 1: Core Foundation — implemented
+
+- [x] Repository and frontend/backend setup.
+- [x] PDF, DOCX, and TXT ingestion.
+- [x] Fixed-size and recursive chunking.
+- [x] BM25 and dense retrieval.
+- [x] Qwen2.5 generation, grounded Naive RAG, and document chat.
+
+### Phase 2: Modular Pipeline — implemented
+
+- [x] Sentence, semantic, structure-aware, sliding-window, parent-child,
+  sentence-window, and contextual chunking.
+- [x] Configurable embedding registry (Ollama dense/Matryoshka, local dense,
+  and SPLADE sparse).
+- [x] Hybrid retrieval using RRF and configurable rerankers.
+- [x] Configuration dashboard.
+- [x] Optional Gemini answer generation selected by environment configuration;
+  live API verification is pending a safely configured local key.
+- [ ] Install and verify optional Sentence Transformers, SPLADE, and
+  cross-encoder runtime dependencies for the models that need them.
 
 ### Phase 3: Advanced RAG
 

@@ -7,11 +7,13 @@ from app.generation.base import (
     StructuredKeyValue,
 )
 from app.generation.generator import (
+    GeminiGenerator,
     OllamaGenerator,
     build_prompt_for_template,
     format_evidence_blocks,
     parse_structured_json_output,
 )
+from app.generation.gemini import GeminiClient, GeminiUnavailableError
 from app.generation.registry import (
     DEFAULT_CONTEXT_WINDOW_TOKENS,
     DEFAULT_FAITHFULNESS_THRESHOLD,
@@ -48,6 +50,9 @@ __all__ = [
     "DEFAULT_TEMPERATURE",
     "GeneratedAnswer",
     "GenerationFormatError",
+    "GeminiClient",
+    "GeminiGenerator",
+    "GeminiUnavailableError",
     "HHEMFaithfulnessVerifier",
     "LLMJudgeFaithfulnessVerifier",
     "NoneFaithfulnessVerifier",

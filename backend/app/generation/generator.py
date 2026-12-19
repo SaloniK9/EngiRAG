@@ -5,6 +5,7 @@ from typing import Any
 import tiktoken
 
 from app.domain import SearchResult
+from app.generation.gemini import GeminiClient, GeminiUnavailableError
 from app.embeddings.ollama import OllamaClient, OllamaUnavailableError
 from app.generation.base import (
     BaseGenerator,
@@ -216,13 +217,13 @@ def parse_structured_json_output(raw: str) -> StructuredGenerationPayload:
         data = json.loads(candidate)
     except json.JSONDecodeError as error:
         raise GenerationFormatError(
-            f"Ollama structured_json output was not valid JSON: {error}"
+            f"structured_json output was not valid JSON: {error}"
         ) from error
     try:
         return StructuredGenerationPayload.model_validate(data)
     except Exception as error:
         raise GenerationFormatError(
-            f"Ollama structured_json output failed schema validation: {error}"
+            f"structured_json output failed schema validation: {error}"
         ) from error
 
 
@@ -309,6 +310,93 @@ class OllamaGenerator(BaseGenerator):
                 model=effective_model,
                 temperature=0.0,
                 num_ctx=context_window_tokens,
+                json_mode=True,
+            )
+            payload = parse_structured_json_output(repaired_raw)
+
+        return GeneratedAnswer(
+            answer=payload.answer,
+            prompt_template=self.template_id,
+            generation_model=effective_model,
+            temperature=temperature,
+            context_window_tokens=context_window_tokens,
+            structured_data=payload.model_dump(),
+            quotes=[],
+            truncated_context=was_truncated,
+        )
+
+
+class GeminiGenerator(BaseGenerator):
+    """Gemini-backed generator using the shared grounded prompt templates."""
+
+    def __init__(
+        self,
+        gemini: GeminiClient | None,
+        *,
+        template_id: str = "strict_grounded",
+    ) -> None:
+        if gemini is None:
+            raise GeminiUnavailableError("Gemini client is required for generation.")
+        self.gemini = gemini
+        self.template_id = template_id
+
+    def generate(
+        self,
+        query: str,
+        sources: list[SearchResult],
+        *,
+        generation_model: str | None = None,
+        temperature: float = 0.1,
+        context_window_tokens: int = 4096,
+    ) -> GeneratedAnswer:
+        effective_model = (
+            generation_model.strip()
+            if isinstance(generation_model, str) and generation_model.strip()
+            else self.gemini.model
+        )
+        prompt, was_truncated = build_prompt_for_template(
+            self.template_id,
+            query,
+            sources,
+            context_window_tokens=context_window_tokens,
+        )
+
+        raw = self.gemini.generate(
+            prompt,
+            model=effective_model,
+            temperature=temperature,
+            json_mode=self.template_id == "structured_json",
+        )
+        if self.template_id != "structured_json":
+            quotes = (
+                _parse_quotes(raw, sources)
+                if self.template_id == "citations_with_quotes"
+                else []
+            )
+            return GeneratedAnswer(
+                answer=raw,
+                prompt_template=self.template_id,
+                generation_model=effective_model,
+                temperature=temperature,
+                context_window_tokens=context_window_tokens,
+                structured_data=None,
+                quotes=quotes,
+                truncated_context=was_truncated,
+            )
+
+        try:
+            payload = parse_structured_json_output(raw)
+        except GenerationFormatError:
+            repair_prompt = (
+                f"{prompt}\n\n"
+                "Your previous response was malformed. Output ONLY valid JSON matching "
+                '{"answer": str, "key_values": [{"label": str, "value": str, '
+                '"unit": str|null, "citation": str|null}], "citations": [str], "gaps": [str]}.'
+            )
+            repaired_raw = self.gemini.generate(
+                repair_prompt,
+                model=effective_model,
+                temperature=0.0,
                 json_mode=True,
             )
             payload = parse_structured_json_output(repaired_raw)

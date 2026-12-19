@@ -4,7 +4,8 @@ from typing import Any
 
 from app.embeddings.ollama import OllamaClient
 from app.generation.base import BaseGenerator, PromptTemplateId
-from app.generation.generator import OllamaGenerator
+from app.generation.gemini import GeminiClient
+from app.generation.generator import GeminiGenerator, OllamaGenerator
 from app.generation.verifier import (
     BaseFaithfulnessVerifier,
     DEFAULT_HHEM_MODEL_ID,
@@ -199,7 +200,9 @@ def resolve_generation_config(
 def get_generator(
     prompt_template: str | None = None,
     *,
+    provider: str = "ollama",
     ollama: OllamaClient | None = None,
+    gemini: GeminiClient | None = None,
 ) -> BaseGenerator:
     resolved_template = (prompt_template or DEFAULT_PROMPT_TEMPLATE).strip()
     if resolved_template not in PROMPT_TEMPLATE_SPECS:
@@ -207,7 +210,11 @@ def get_generator(
         raise ValueError(
             f"Unsupported prompt_template '{prompt_template}'. Choose from: {available}."
         )
-    return OllamaGenerator(ollama, template_id=resolved_template)
+    if provider == "ollama":
+        return OllamaGenerator(ollama, template_id=resolved_template)
+    if provider == "gemini":
+        return GeminiGenerator(gemini, template_id=resolved_template)
+    raise ValueError("Unsupported generation provider. Choose from: ollama, gemini.")
 
 
 def get_faithfulness_verifier(
