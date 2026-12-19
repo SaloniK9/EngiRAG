@@ -1,0 +1,84 @@
+@import "tailwindcss";
+
+@layer components {
+  .panel {
+    @apply rounded-2xl border border-slate-200 bg-white p-5 shadow-sm;
+  }
+
+  .eyebrow {
+    @apply text-[10px] font-bold tracking-[0.16em] text-slate-400;
+  }
+
+  .field-label {
+    @apply flex flex-col gap-1.5 text-xs font-semibold text-slate-600;
+  }
+
+  .control {
+    @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-normal text-slate-800 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100;
+  }
+
+  .file-input {
+    @apply block w-full cursor-pointer rounded-lg border border-dashed border-slate-300 bg-slate-50 px-3 py-3 text-xs text-slate-500 file:mr-3 file:rounded-md file:border-0 file:bg-indigo-50 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-indigo-700;
+  }
+
+  .primary-button {
+    @apply rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+}
+
+:root {
+  --press: 85ms;
+  --switch: 150ms;
+  --panel: 245ms;
+  --settle: cubic-bezier(.2,.76,.24,1);
+  font-variant-numeric: tabular-nums;
+}
+.panel { box-shadow: 0 1px 2px #17255409, 0 8px 22px -14px #17255422; }
+.eyebrow { color: #526277; }
+button:enabled, input[type=range] { cursor: pointer; }
+button:focus-visible, article:focus-visible, input[type=range]:focus-visible {
+  outline: 2px solid #4f46e5; outline-offset: 3px;
+}
+.modes { display:flex; flex-wrap:wrap; background:#f1f5f9; padding:4px; border-radius:11px; }
+.modes button, .quiet {
+  font-size:13px; font-weight:600; padding:8px 12px; border-radius:8px; color:#475569;
+}
+.quiet, .modes button[aria-pressed=true] {
+  background:white; box-shadow:0 1px 3px #1725541a, inset 0 0 0 1px #1725541c;
+}
+.modes button[aria-pressed=true] { color:#4338ca; }
+.quiet:disabled { opacity:.45; }
+.inspector { padding-block:20px; overflow-wrap:anywhere; }
+.excerpt {
+  background:#f7f9fc; padding:18px; border-radius:10px; height:220px;
+  overflow:auto; white-space:pre-wrap; font-size:14px; line-height:1.7;
+  box-shadow:inset 0 1px 3px #17255410;
+}
+.bars {
+  display:grid; grid-template-columns:repeat(20,1fr); margin:18px 0 6px;
+  background:repeating-linear-gradient(to top,#e2e8f0 0 1px,transparent 1px 26px);
+}
+.bars button { height:104px; display:flex; align-items:end; padding:0 8%; }
+.bars span { width:100%; border-radius:4px 4px 0 0; background:#bdc9eb; }
+.bars [aria-pressed=true] span { background:#4f46e5; box-shadow:inset 0 2px #312e81; }
+@media (hover:hover) {
+  .bars button[aria-pressed=false]:hover span { background:#818cf8; }
+  .quiet:enabled:hover, .modes button:hover, tbody tr:hover { background:#eef2ff; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  button, .bars span { transition: background-color var(--switch), transform var(--switch) var(--settle), box-shadow var(--switch); }
+  button:enabled:active { transform:translateY(1px) scale(.985); transition-duration:var(--press); }
+  .inspector { animation:enter var(--panel) var(--settle); }
+  .excerpt { animation:reveal var(--switch) var(--settle); }
+  @keyframes enter { from { opacity:.35; transform:translateY(7px); } }
+  @keyframes reveal { from { box-shadow:inset 3px 0 #6366f1; } }
+}
+@media (prefers-reduced-motion:reduce) {
+  *, *::before, *::after { transition:none!important; animation:none!important; }
+}
+@media (max-width:640px) {
+  main > div, header > div { padding-inline:12px!important; }
+  .panel { padding:14px; }
+  .modes button { padding-inline:8px; font-size:12px; }
+  .bars button { padding-inline:1px; }
+}
