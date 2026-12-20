@@ -1,0 +1,93 @@
+{
+  "Library · BM25": {
+    "id": "bm25",
+    "group": "Library",
+    "description": "Exact keyword & engineering identifier/unit lexical ranking.",
+    "need": "none",
+    "paper": ""
+  },
+  "Library · Dense": {
+    "id": "dense",
+    "group": "Library",
+    "description": "Vector cosine similarity over the active embedding model and vector store.",
+    "need": "embed",
+    "paper": ""
+  },
+  "Library · Sparse · SPLADE": {
+    "id": "sparse",
+    "group": "Library",
+    "description": "Learned sparse term-weight dot-product scoring (SPLADE).",
+    "need": "none",
+    "paper": ""
+  },
+  "Library · Hybrid · BM25 + Embed (RRF)": {
+    "id": "hybrid",
+    "group": "Library",
+    "description": "Reciprocal Rank Fusion combining BM25 lexical and vector similarity.",
+    "need": "embed",
+    "paper": ""
+  },
+  "Library · Hybrid · Dense + SPLADE (RRF)": {
+    "id": "dense_sparse",
+    "group": "Library",
+    "description": "Reciprocal Rank Fusion combining dense embeddings with SPLADE sparse vectors.",
+    "need": "embed",
+    "paper": ""
+  },
+  "Library · Hybrid + Reranking": {
+    "id": "rerank",
+    "group": "Library",
+    "description": "Retrieves hybrid candidates and reranks with the selected reranker (lexical, cross-encoder, or LLM).",
+    "need": "embed",
+    "paper": ""
+  },
+  "Library · MMR (Diverse Dense)": {
+    "id": "mmr",
+    "group": "Library",
+    "description": "Maximal Marginal Relevance balancing query relevance against inter-chunk diversity.",
+    "need": "embed",
+    "paper": ""
+  },
+  "Library · Self-Query (Filter + Semantic)": {
+    "id": "self_query",
+    "group": "Library",
+    "description": "Uses Ollama to extract metadata filters (file, section, pages) and a clean semantic query.",
+    "need": "both",
+    "paper": ""
+  },
+  "Library · Multi-Vector (Summary/QA)": {
+    "id": "multi_vector",
+    "group": "Library",
+    "description": "Searches concise chunk summaries & questions while returning full parent chunk text.",
+    "need": "both",
+    "paper": ""
+  },
+  "Library · Ensemble (Weighted)": {
+    "id": "ensemble",
+    "group": "Library",
+    "description": "Weighted normalized score fusion across configurable retrievers (bm25, dense, sparse).",
+    "need": "embed",
+    "paper": ""
+  },
+  "Library · Iterative (IRCoT)": {
+    "id": "iterative",
+    "group": "Library",
+    "description": "Interleaves retrieval with Ollama reasoning steps to issue follow-up queries.",
+    "need": "both",
+    "paper": ""
+  },
+  "Library · Agentic Router": {
+    "id": "agentic",
+    "group": "Library",
+    "description": "Bounded deterministic router across hybrid, dense, graph, and BM25 retrieval tools.",
+    "need": "embed",
+    "paper": ""
+  },
+  "Library · Graph Entities": {
+    "id": "graph",
+    "group": "Library",
+    "description": "Engineering identifier and numeric-unit entity overlap with BM25 fallback.",
+    "need": "none",
+    "paper": ""
+  }
+}

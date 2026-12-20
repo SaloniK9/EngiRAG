@@ -1,0 +1,14 @@
+method,queries,scored,recall_at_5,mrr,ndcg_at_5,mean_context_chars
+BM25,17,15,0.7,0.58889,0.60748,2416
+TF-IDF,17,15,0.7,0.6,0.62053,1704
+Lexical fusion,17,15,0.7,0.64667,0.65669,2242
+MMR,17,15,0.7,0.6,0.61746,2510
+Two-stage rerank,17,15,0.66667,0.63333,0.64088,2170
+Feedback,17,15,0.7,0.58333,0.59994,2603
+Decomposition,17,15,0.66667,0.55,0.55906,2441
+Page-first,17,15,0.8,0.67778,0.67877,2701
+Context window,17,15,0.7,0.58889,0.60748,5549
+Extractive compression,17,15,0.7,0.58889,0.60748,540
+Graph walk,17,15,0.7,0.63333,0.62971,2406
+Adaptive routing,17,15,0.66667,0.46667,0.4965,2537
+Corrective retrieval,17,15,0.76667,0.62222,0.64796,2505

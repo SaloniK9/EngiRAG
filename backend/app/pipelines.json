@@ -1,0 +1,23 @@
+{
+  "BM25":{"need":"none","group":"Single pass","description":"Rank chunks by term rarity and saturation with length normalization.","paper":"https://doi.org/10.1561/1500000019"},
+  "TF-IDF":{"need":"none","group":"Single pass","description":"Rank sparse term vectors by cosine similarity.","paper":"https://nlp.stanford.edu/IR-book/html/htmledition/scoring-term-weighting-and-the-vector-space-model-1.html"},
+  "Lexical fusion":{"need":"none","group":"Ranking","description":"Fuse BM25 and TF-IDF ranks using reciprocal rank fusion.","paper":"https://cormack.uwaterloo.ca/cormack/cormacksigir09-rrf.pdf"},
+  "MMR":{"need":"none","group":"Ranking","description":"Diversify BM25 candidates using token-set overlap and maximal marginal relevance.","paper":"https://www.cs.cmu.edu/afs/cs/Web/People/jgc/publication/MMR_DiversityBased_Reranking_SIGIR_1998.pdf"},
+  "Two-stage rerank":{"need":"none","group":"Ranking","description":"Retrieve a BM25 shortlist and rerank it by TF-IDF cosine. Lexical adaptation of two-stage ranking.","paper":"https://arxiv.org/abs/1901.04085"},
+  "Feedback":{"need":"none","group":"Query","description":"Mine distinctive terms from the first three hits and search again. Pseudo-relevance feedback.","paper":"https://nlp.stanford.edu/IR-book/pdf/irbookprint.pdf#page=203"},
+  "Decomposition":{"need":"none","group":"Query","description":"Split compound questions into clauses and fuse their rankings. Rule-based adaptation.","paper":"https://arxiv.org/abs/2210.03350"},
+  "Page-first":{"need":"none","group":"Context","description":"Select high-scoring parent pages, then rank their child chunks. Uses eight-chunk blocks for unpaged text.","paper":"https://arxiv.org/abs/2406.15319"},
+  "Context window":{"need":"none","group":"Context","description":"Expand a matched chunk with its immediate same-page neighbors before generation.","paper":"https://arxiv.org/abs/2312.06648"},
+  "Extractive compression":{"need":"none","group":"Context","description":"Keep up to two query-matching sentences per hit. Lexical adaptation of evidence compression.","paper":"https://arxiv.org/abs/2310.04408"},
+  "Graph walk":{"need":"none","group":"Routing","description":"Diffuse BM25 scores over shared rare-term links. A simplified graph retrieval experiment.","paper":"https://arxiv.org/abs/2405.14831"},
+  "Adaptive routing":{"need":"none","group":"Routing","description":"Route simple queries to BM25 and complex ones to decomposition or feedback. Heuristic router.","paper":"https://arxiv.org/abs/2403.14403"},
+  "Corrective retrieval":{"need":"none","group":"Routing","description":"Check term coverage and retry weak matches with local feedback and rank fusion. Local heuristic.","paper":"https://arxiv.org/abs/2401.15884"},
+  "Dense":{"need":"embed","group":"Neural","description":"Encode passages and the question, then rank by exact cosine similarity.","paper":"https://arxiv.org/abs/2004.04906"},
+  "Hybrid fusion":{"need":"embed","group":"Neural","description":"Fuse BM25 ranks with dense cosine ranks.","paper":"https://cormack.uwaterloo.ca/cormack/cormacksigir09-rrf.pdf"},
+  "HyDE":{"need":"both","group":"Neural","description":"Embed a hypothetical answer to find real passages. Only actual passages reach the reader.","paper":"https://arxiv.org/abs/2212.10496"},
+  "Query2doc":{"need":"generate","group":"Neural","description":"Expand the original question with a generated passage before BM25 search.","paper":"https://arxiv.org/abs/2303.07678"},
+  "Rewrite-Retrieve-Read":{"need":"generate","group":"Neural","description":"Prompt a local model for a focused search query, then search with BM25.","paper":"https://arxiv.org/abs/2305.14283"},
+  "Step-back":{"need":"generate","group":"Neural","description":"Generate a general question and combine its evidence ranking with the original ranking.","paper":"https://arxiv.org/abs/2310.06117"},
+  "RAG-Fusion":{"need":"generate","group":"Neural","description":"Generate alternative queries and combine their BM25 results with reciprocal rank fusion.","paper":"https://arxiv.org/abs/2402.03367"},
+  "Two-hop":{"need":"generate","group":"Neural","description":"Use the first passages to ask one follow-up question and combine both searches.","paper":"https://arxiv.org/abs/2212.10509"}
+}
