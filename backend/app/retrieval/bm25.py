@@ -1,5 +1,8 @@
 import re
 
+from collections import Counter
+from math import log
+
 from rank_bm25 import BM25Okapi
 
 from app.domain import Chunk, SearchResult
@@ -99,10 +102,19 @@ class BM25Retriever:
             tokenize(f"{chunk.section_heading or ''}\n{chunk.content}")
             for chunk in chunks
         ]
+        if not any(corpus):
+            return []
         model = BM25Okapi(corpus)
+        if len(corpus) <= 2:
+            # Plain Okapi gives zero weight to terms present in exactly half the chunks.
+            df = Counter(term for row in corpus for term in set(row))
+            model.idf = {
+                term: log(1 + (len(corpus) - count + 0.5) / (count + 0.5))
+                for term, count in df.items()
+            }
         scores = model.get_scores(query_tokens)
         ranked = sorted(
-            enumerate(scores),
+            ((i, v) for i, v in enumerate(scores) if v != 0),
             key=lambda item: (-float(item[1]), item[0]),
         )
         return [

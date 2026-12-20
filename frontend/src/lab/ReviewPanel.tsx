@@ -79,6 +79,7 @@ export function ReviewPanel({
                   onChange={(e) => change("evidence", e.target.value)}
                 />
                 <button
+                  type="button"
                   className="link"
                   onClick={() =>
                     edit({
@@ -93,6 +94,7 @@ export function ReviewPanel({
             );
           })}
           <button
+            type="button"
             className="lab-secondary"
             onClick={() =>
               edit({
@@ -109,6 +111,7 @@ export function ReviewPanel({
         </>
       )}
       <button
+        type="button"
         className="action"
         disabled={
           busy ||

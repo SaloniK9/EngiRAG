@@ -369,7 +369,8 @@ export async function request<T>(path: string, init?: RequestInit): Promise<T> {
     let message = `Request failed (${response.status}).`;
     try {
       const body = (await response.json()) as { detail?: string };
-      message = body.detail ?? message;
+      const detail=body.detail as unknown;
+      message=Array.isArray(detail)?detail.map(d=>d.loc.slice(1).join(" · ")+" — "+d.msg).join(" "):String(detail??message);
     } catch {
       // Keep the HTTP status message when the server response is not JSON.
     }

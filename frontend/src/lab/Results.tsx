@@ -1,3 +1,8 @@
+import { HitScores } from "./IndexSamples";
+import { Assessment } from "./Workspace";
+import { Config } from "./model";
+import { Standings } from "./Standings";
+import { letter, methods } from "./model";
 import { useState } from "react";
 import { request } from "../api";
 import {
@@ -17,17 +22,24 @@ export function Results({
   study,
   snap,
   refresh,
+  send,
 }: {
   study: Study;
   snap: Snapshot;
+  send: (c: Config) => void;
   refresh: (reviews: Study["reviews"]) => void;
 }) {
   const [view, setView] = useState("Overview");
   const [page, setPage] = useState(0);
   const [index, select] = useState(0);
   const [filter, setFilter] = useState("All");
-  const { questions, arms } = snap;
-  const { config } = study;
+  const [pair, choose] = useState([0, 1]);
+  const questions = snap.questions;
+  const arms = pair.map((i) => snap.arms[i]);
+  const config = {
+    ...study.config,
+    arms: pair.map((i) => study.config.arms[i]),
+  };
   const q = questions[index];
   const categories = ["All", ...new Set(questions.map((q) => q.category))];
   const ids = questions
@@ -40,7 +52,9 @@ export function Results({
   };
   const summaries = arms.map((arm, i) => {
     const rows = ids.map((j) => arm.rows[j]);
-    const reviews = ids.map((j) => study.reviews[i + "-" + j]).filter(Boolean);
+    const reviews = ids
+      .map((j) => study.reviews[pair[i] + "-" + j])
+      .filter(Boolean);
     const claims = reviews.flatMap((r) => r.claims);
     const assessed = claims.filter((c) => c.verdict !== "uncertain");
     const unsupported = assessed.filter(
@@ -66,6 +80,16 @@ export function Results({
   });
   return (
     <div className="stack">
+      {(snap.generator || snap.embedder) && (
+        <p>
+          {[
+            snap.generator ? "Language model · " + snap.generator : "",
+            snap.embedder ? "Embeddings · " + snap.embedder : "",
+          ]
+            .filter(Boolean)
+            .join("    /    ")}
+        </p>
+      )}
       <nav className="views">
         {["Overview", "Splits & index", "Evidence"].map((v) => (
           <button key={v} aria-pressed={view === v} onClick={() => setView(v)}>
@@ -75,10 +99,66 @@ export function Results({
       </nav>
       {view === "Overview" && (
         <>
+          {" "}
+          <div className="line spread">
+            <p>
+              {ids.length} questions in selection · Top {config.k} chunks
+            </p>
+            <select
+              aria-label="Category"
+              className="auto"
+              value={filter}
+              onChange={(e) => setFilter(e.target.value)}
+            >
+              {categories.map((c) => (
+                <option value={c} key={c}>
+                  {c.replaceAll("_", " ")}
+                </option>
+              ))}
+            </select>
+          </div>
+          <Standings
+            study={study}
+            snap={snap}
+            ids={ids}
+            pair={pair}
+            choose={choose}
+          />
+        </>
+      )}
+      <div className="twocol">
+        {pair.map((id, slot) => (
+          <label key={slot}>
+            {slot ? "Compare with" : "Reference pipeline"}
+            <select
+              value={id}
+              onChange={(e) => {
+                const next = +e.target.value;
+                choose(
+                  next === pair[1 - slot]
+                    ? [pair[1], pair[0]]
+                    : pair.map((v, j) => (j === slot ? next : v)),
+                );
+              }}
+            >
+              {study.config.arms.map((a, i) => (
+                <option key={i} value={i}>
+                  {letter(i)} · {a.index} · {strategies[a.strategy]}
+                </option>
+              ))}
+            </select>
+          </label>
+        ))}
+      </div>
+      {view === "Overview" && (
+        <>
           {paired.length > 0 && (
             <section className="paper line spread">
               <div>
-                <small>VARIANT − BASELINE</small>
+                <small>
+                  {letter(pair[1])} − {letter(pair[0])} · {paired.length} PAIRED
+                  QUESTIONS
+                </small>
                 <h3>
                   {((summaries[1].recall - summaries[0].recall) * 100).toFixed(
                     1,
@@ -114,34 +194,33 @@ export function Results({
               </p>
             </section>
           )}
-          <div className="line spread">
-            <p>
-              {paired.length} paired questions with page labels · Top {config.k}{" "}
-              chunks
-            </p>
-            <select
-              aria-label="Category"
-              className="auto"
-              value={filter}
-              onChange={(e) => setFilter(e.target.value)}
-            >
-              {categories.map((c) => (
-                <option value={c} key={c}>
-                  {c.replaceAll("_", " ")}
-                </option>
-              ))}
-            </select>
-          </div>
           <div className="twocol">
             {summaries.map((s, i) => (
               <section className={"paper stack side" + i} key={i}>
                 <div className="line">
-                  <b className="badge">{"AB"[i]}</b>
+                  <b className="badge">{letter(pair[i])}</b>
                   <h3>
                     {strategies[config.arms[i].strategy]} ·{" "}
-                    {config.arms[i].index}
+                    {config.arms[i].index}{" "}
+                    {config.arms[i].reranker &&
+                    config.arms[i].reranker !== "none"
+                      ? " · " + config.arms[i].reranker
+                      : ""}
                   </h3>
                 </div>
+                <button
+                  className="link"
+                  onClick={() =>
+                    send({
+                      ...config,
+                      arms: [config.arms[i]],
+                      questions: q.question,
+                    })
+                  }
+                >
+                  Open {letter(pair[i])} in Chat ↗
+                </button>
+                {arms[i].error && <p role="alert">{arms[i].error}</p>}
                 <div className="line spread">
                   <p>Page recall @{config.k}</p>
                   <strong className="big">{pct(s.recall)}</strong>
@@ -156,7 +235,8 @@ export function Results({
                 <div className="line spread">
                   <p>Size / overlap</p>
                   <b>
-                    {config.arms[i].size} / {config.arms[i].overlap} chars
+                    {config.arms[i].size} / {config.arms[i].overlap}{" "}
+                    {config.arms[i].unit ?? "chars"}
                   </b>
                 </div>
                 <div className="line spread">
@@ -201,8 +281,8 @@ export function Results({
             </div>
             <div className="qline muted">
               <span>Select a question to inspect evidence</span>
-              <b>A</b>
-              <b>B</b>
+              <b>{letter(pair[0])}</b>
+              <b>{letter(pair[1])}</b>
             </div>
             {ids.map((j) => (
               <button key={j} className="qline" onClick={() => open(j)}>
@@ -226,23 +306,28 @@ export function Results({
                 first-hit order. Recall is the share of reference pages
                 retrieved. MRR uses the first relevant page and nDCG rewards
                 early relevant pages. These are macro averages across paired,
-                labeled questions. Unanswerable and custom questions have no
+                labeled questions. Unanswerable and unlabeled questions have no
                 page score. An asterisk marks a generation error after
                 successful retrieval.
               </p>
               <p>
-                Search times exclude indexing and generation. Percentiles use
-                nearest ranks. Small samples are noisy. The human unsupported
-                rate includes contradicted and unsupported claims divided by
-                assessed claims. Uncertain claims are excluded. No review means
-                no rate.
+                Library search times include on-demand index work. Answer
+                generation is timed separately. Percentiles use nearest ranks.
+                Small samples are noisy. The human unsupported rate includes
+                contradicted and unsupported claims divided by assessed claims.
+                Uncertain claims are excluded. No review means no rate.
               </p>
             </details>
           </section>
         </>
       )}
       {view === "Splits & index" && (
-        <Splits snap={snap} config={config} initial={page} />
+        <Splits
+          snap={{ ...snap, arms }}
+          config={config}
+          initial={page}
+          pair={pair}
+        />
       )}
       <div className="stack" hidden={view !== "Evidence"}>
         <section className="paper stack">
@@ -274,25 +359,47 @@ export function Results({
           {arms.map((arm, i) => {
             const row = arm.rows[index];
             return (
-              <section key={i + "-" + index} className={"paper stack side" + i}>
+              <section
+                key={pair[i] + "-" + index}
+                className={"paper stack side" + i}
+              >
                 <div className="line">
-                  <b className="badge">{"AB"[i]}</b>
+                  <b className="badge">{letter(pair[i])}</b>
                   <h3>
                     {strategies[config.arms[i].strategy]} ·{" "}
-                    {config.arms[i].index}
+                    {config.arms[i].index}{" "}
+                    {config.arms[i].reranker &&
+                    config.arms[i].reranker !== "none"
+                      ? " · " + config.arms[i].reranker
+                      : ""}
                   </h3>
                 </div>
+                <p>{methods[config.arms[i].index].description}</p>
+                {row.trace && (
+                  <details open>
+                    <summary>Retrieval trace</summary>
+                    <ol className="trace">
+                      {row.trace.map((v, j) => (
+                        <li key={j}>{v}</li>
+                      ))}
+                    </ol>
+                    <p>
+                      Assembled evidence · {row.context_chars ?? "—"} characters
+                    </p>
+                  </details>
+                )}
+                <Assessment row={row} />
                 {row.error && <p role="alert">{row.error}</p>}
                 {row.answer && (
                   <ReviewPanel
                     row={row}
-                    existing={study.reviews[i + "-" + index]}
+                    existing={study.reviews[pair[i] + "-" + index]}
                     save={async (review: Review) => {
                       const reviews = await request<Study["reviews"]>(
                         "/api/studies/" +
                           study.id +
                           "/review/" +
-                          i +
+                          pair[i] +
                           "/" +
                           index,
                         {
@@ -325,7 +432,19 @@ export function Results({
                       <p>
                         Chunk #{h.i + 1} · score {h.score.toFixed(4)}
                       </p>
-                      <pre>{c.text}</pre>
+                      <HitScores hit={h} slot={n} />
+                      {h.context !== undefined ? (
+                        <>
+                          <p>Reader context before token limit</p>
+                          <pre>{h.context}</pre>
+                          <details>
+                            <summary>Original match</summary>
+                            <pre>{c.text}</pre>
+                          </details>
+                        </>
+                      ) : (
+                        <pre>{c.text}</pre>
+                      )}
                       <button
                         className="link"
                         onClick={() => {

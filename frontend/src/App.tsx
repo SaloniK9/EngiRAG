@@ -1,3 +1,4 @@
+import type {Mode} from "./lab/model";
 import Lab from "./lab/Lab";
 import Inspector from "./Inspector";
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
@@ -895,7 +896,7 @@ function App() {
   const [topK, setTopK] = useState(5);
   const [query, setQuery] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
-  const [lab,setLab] = useState(true);
+  const [mode,go] = useState<Mode>("Experiments");
   const [workspaceTab, setWorkspaceTab] = useState<"inspect" | "chat" | "compare">("inspect");
   const [compareQuery, setCompareQuery] = useState("");
   const [compareTopK, setCompareTopK] = useState(5);
@@ -1431,8 +1432,8 @@ function App() {
             </svg>EngiRAG
           </div>
           <nav className="views">
-            <button aria-pressed={lab} onClick={()=>setLab(true)}>Experiments</button>
-            <button aria-pressed={!lab} onClick={()=>setLab(false)}>Documents & chat</button>
+            {(["Experiments","Documents","Chat","Library"] as Mode[]).map(view=>
+              <button key={view} aria-pressed={mode===view} onClick={()=>go(view)}>{view}</button>)}
           </nav>
           <div
             className={`flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold ${
@@ -1448,8 +1449,8 @@ function App() {
         </div>
       </header>
 
-      <div hidden={!lab}><Lab docs={documents} openDocs={()=>setLab(false)}/></div>
-      <div hidden={lab}>
+      <Lab docs={documents} mode={mode} go={go} refresh={refresh}/>
+      <div hidden={mode!=="Library"}>
       <div className="mx-auto grid max-w-7xl gap-6 px-6 py-8 lg:grid-cols-[350px_minmax(0,1fr)]">
         <aside className="min-w-0 space-y-6">
           <section className="panel">

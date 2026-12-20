@@ -1,3 +1,5 @@
+import { Workspace } from "./Workspace";
+import { Mode } from "./model";
 import { useEffect, useState } from "react";
 import { DocumentRecord, request } from "../api";
 import { Config, defaults, download, Study, Summary } from "./model";
@@ -7,11 +9,25 @@ import "./lab.css";
 
 export default function Lab({
   docs,
-  openDocs,
+  mode,
+  go,
+  refresh,
 }: {
   docs: DocumentRecord[];
-  openDocs: () => void;
+  mode: Mode;
+  go: (m: Mode) => void;
+  refresh: () => Promise<void>;
 }) {
+  const [live, setLive] = useState<Config>({
+    ...defaults,
+    arms: [defaults.arms[0]],
+  });
+  const [liveVersion, bump] = useState(0);
+  function send(c: Config) {
+    setLive(c);
+    bump((x) => x + 1);
+    go("Chat");
+  }
   const [history, setHistory] = useState<Summary[]>([]);
   const [id, select] = useState("");
   const [study, show] = useState<Study>();
@@ -87,148 +103,168 @@ export default function Lab({
     }
   }
   return (
-    <div className="lab">
-      <aside className="history">
-        <button className="lab-secondary" onClick={() => setup()}>
-          ＋ New experiment
-        </button>
-        <div className="line spread">
-          <small>HISTORY</small>
-          <small>{history.length}</small>
-        </div>
-        {!history.length && (
-          <p>Completed and ongoing experiments appear here.</p>
-        )}
-        {history.map((h) => (
-          <button
-            key={h.id}
-            className="saved"
-            aria-pressed={h.id === id}
-            onClick={() => choose(h.id)}
-          >
-            <b>{h.name}</b>
-            <p>
-              {h.status} ·{" "}
-              {new Date(h.created).toLocaleString(undefined, {
-                day: "numeric",
-                month: "short",
-                hour: "2-digit",
-                minute: "2-digit",
-              })}
-            </p>
-          </button>
-        ))}
-      </aside>
-      <div className="content stack">
-        {error && (
-          <div role="alert">
-            {error}{" "}
-            <button className="link" onClick={() => choose(id)}>
-              Retry
+    <>
+      <div hidden={mode !== "Experiments"}>
+        <div className="lab">
+          <aside className="history">
+            <button className="lab-secondary" onClick={() => setup()}>
+              ＋ New experiment
             </button>
-          </div>
-        )}
-        {!id ? (
-          <Setup
-            key={version}
-            initial={draft}
-            docs={docs}
-            openDocs={openDocs}
-            start={run}
-            disabled={busy || running}
-          />
-        ) : !study ? (
-          <p>Opening experiment…</p>
-        ) : (
-          <>
             <div className="line spread">
-              <div>
-                <small>EXPERIMENT · {study.status.toUpperCase()}</small>
-                <h1>{study.name}</h1>
-              </div>
-              {study.status !== "running" && (
-                <div className="line">
-                  <button
-                    className="lab-secondary"
-                    onClick={() =>
-                      setup({
-                        ...study.config,
-                        name: (study.name + " copy").slice(0, 80),
-                      })
-                    }
-                  >
-                    Duplicate
-                  </button>
-                  {study.snapshot && (
-                    <>
-                      <button
-                        className="lab-secondary"
-                        onClick={() => download(study, true)}
-                      >
-                        CSV ↓
-                      </button>
-                      <button
-                        className="lab-secondary"
-                        title="Contains extracted document text"
-                        onClick={() => {
-                          if (
-                            window.confirm(
-                              "Include the full extracted text, prompts and review notes in this download?",
-                            )
-                          )
-                            download(study);
-                        }}
-                      >
-                        Full JSON ↓
-                      </button>
-                    </>
-                  )}
-                  <button className="link danger" onClick={remove}>
-                    Delete
-                  </button>
-                </div>
-              )}
+              <small>HISTORY</small>
+              <small>{history.length}</small>
             </div>
-            {study.status === "running" ? (
-              <section className="paper stack" role="status">
-                <h3>{study.stage}</h3>
-                <progress className="w-full" />
-                <p>Cancellation takes effect between steps.</p>
-                <button
-                  className="lab-secondary"
-                  onClick={() =>
-                    request(path + "/" + id + "/cancel", {
-                      method: "POST",
-                    }).catch((e) => warn(String(e)))
-                  }
-                >
-                  Cancel experiment
-                </button>
-              </section>
-            ) : study.status === "complete" && study.snapshot ? (
-              <Results
-                key={study.id}
-                study={study}
-                snap={study.snapshot}
-                refresh={(reviews) =>
-                  show((prev) =>
-                    prev?.id === id ? { ...prev, reviews } : prev,
-                  )
-                }
-              />
-            ) : (
-              <section className="paper stack">
-                <h3>{study.status}</h3>
-                <p>{study.stage}</p>
-                <p>
-                  Duplicate this setup to retry. Partial data, when available,
-                  is included in the export.
-                </p>
-              </section>
+            {!history.length && (
+              <p>Completed and ongoing experiments appear here.</p>
             )}
-          </>
-        )}
+            {history.map((h) => (
+              <button
+                key={h.id}
+                className="saved"
+                aria-pressed={h.id === id}
+                onClick={() => choose(h.id)}
+              >
+                <b>{h.name}</b>
+                <p>
+                  {h.status} ·{" "}
+                  {new Date(h.created).toLocaleString(undefined, {
+                    day: "numeric",
+                    month: "short",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })}
+                </p>
+              </button>
+            ))}
+          </aside>
+          <div className="content stack">
+            {error && (
+              <div role="alert">
+                {error}{" "}
+                <button className="link" onClick={() => choose(id)}>
+                  Retry
+                </button>
+              </div>
+            )}
+            {!id ? (
+              <Setup
+                key={version}
+                initial={draft}
+                docs={docs}
+                openDocs={() => go("Documents")}
+                send={send}
+                start={run}
+                disabled={busy || running}
+              />
+            ) : !study ? (
+              <p>Opening experiment…</p>
+            ) : (
+              <>
+                <div className="line spread">
+                  <div>
+                    <small>EXPERIMENT · {study.status.toUpperCase()}</small>
+                    <h1>{study.name}</h1>
+                  </div>
+                  {study.status !== "running" && (
+                    <div className="line">
+                      <button
+                        className="lab-secondary"
+                        onClick={() =>
+                          setup({
+                            ...study.config,
+                            name: (study.name + " copy").slice(0, 80),
+                          })
+                        }
+                      >
+                        Duplicate
+                      </button>
+                      {study.snapshot && (
+                        <>
+                          <button
+                            className="lab-secondary"
+                            onClick={() => download(study, true)}
+                          >
+                            CSV ↓
+                          </button>
+                          <button
+                            className="lab-secondary"
+                            title="Contains extracted document text"
+                            onClick={() => {
+                              if (
+                                window.confirm(
+                                  "Include the full extracted text, prompts and review notes in this download?",
+                                )
+                              )
+                                download(study);
+                            }}
+                          >
+                            Full JSON ↓
+                          </button>
+                        </>
+                      )}
+                      <button className="link danger" onClick={remove}>
+                        Delete
+                      </button>
+                    </div>
+                  )}
+                </div>
+                {study.status === "running" ? (
+                  <section className="paper stack" role="status">
+                    <h3>{study.stage}</h3>
+                    <progress className="w-full" />
+                    <p>Cancellation takes effect between steps.</p>
+                    <button
+                      className="lab-secondary"
+                      onClick={() =>
+                        request(path + "/" + id + "/cancel", {
+                          method: "POST",
+                        }).catch((e) => warn(String(e)))
+                      }
+                    >
+                      Cancel experiment
+                    </button>
+                  </section>
+                ) : study.status === "complete" && study.snapshot ? (
+                  <Results
+                    send={send}
+                    key={study.id}
+                    study={study}
+                    snap={study.snapshot}
+                    refresh={(reviews) =>
+                      show((prev) =>
+                        prev?.id === id ? { ...prev, reviews } : prev,
+                      )
+                    }
+                  />
+                ) : (
+                  <section className="paper stack">
+                    <h3>{study.status}</h3>
+                    <p>{study.stage}</p>
+                    <p>
+                      Duplicate this setup to retry. Partial data, when
+                      available, is included in the export.
+                    </p>
+                  </section>
+                )}
+              </>
+            )}
+          </div>
+        </div>
       </div>
-    </div>
+      <div hidden={mode !== "Documents" && mode !== "Chat"}>
+        <Workspace
+          key={liveVersion}
+          mode={mode}
+          go={go}
+          refresh={refresh}
+          docs={docs}
+          initial={live}
+          compare={(c) => {
+            setup(c);
+            go("Experiments");
+          }}
+        />
+      </div>
+    </>
   );
 }

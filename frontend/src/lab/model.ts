@@ -1,5 +1,52 @@
+import library from "../../../backend/app/library_methods.json";
+export function libraryId(name: string) {
+  return (library as Record<string, { id: string }>)[name]?.id;
+}
+export type Mode = "Experiments" | "Documents" | "Chat" | "Library";
+import catalog from "../../../backend/app/pipelines.json";
+export const methods: Record<
+  string,
+  { description: string; paper: string; need: string; group: string }
+> = { ...catalog, ...library };
+export const names = Object.keys(catalog);
+export const local = names.filter((n) => methods[n].need === "none");
+export const letter = (i: number) =>
+  (i >= 26 ? "A" : "") + String.fromCharCode(65 + (i % 26));
+export const modelLabel: Record<string, string> = {
+  none: "No model",
+  embed: "Embedding model",
+  generate: "Language model",
+  both: "Embedding + language model",
+};
 export type Pipeline = {
+  num_queries?: number;
+  max_sub_queries?: number;
+  dense_weight?: number;
+  fetch_k?: number;
+  preserve_tables?: boolean;
+  context_prompt_mode?: string;
+  parent_size?: number;
+  unit?: string;
+  window?: number;
+  embedding?: string;
+  dimensions?: number;
+  backend?: string;
+  faiss?: string;
+  diversity?: number;
+  steps?: number;
+  transform?: string;
+  deduplicate?: boolean;
+  compressor?: string;
+  budget?: number;
+  ordering?: string;
+  template?: string;
+  temperature?: number;
+  context_limit?: number;
+  verifier?: string;
+  min_support?: number;
   strategy: string;
+  reranker?: string;
+  threshold?: number;
   size: number;
   overlap: number;
   index: string;
@@ -10,23 +57,29 @@ export type Config = {
   k: number;
   generate: boolean;
   document: string;
+  additional_documents?: string[];
   questions: string;
 };
 export const defaults: Config = {
-  name: "Chunking comparison",
+  name: "Retrieval comparison",
   document: "",
   questions: "",
   generate: false,
   k: 5,
-  arms: ["fixed", "recursive"].map((strategy) => ({
-    strategy,
+  arms: ["BM25", "TF-IDF"].map((index) => ({
+    strategy: "recursive",
     size: 1000,
     overlap: 150,
-    index: "BM25",
+    index,
   })),
 };
 export const strategies: Record<string, string> = {
   fixed: "Fixed size",
+  semantic: "Semantic",
+  sliding_window: "Sliding window",
+  parent_child: "Parent-child",
+  sentence_window: "Sentence window",
+  contextual: "Contextual",
   recursive: "Recursive",
   sentence: "Sentence",
   structure_aware: "Structure aware",
@@ -47,7 +100,30 @@ export type Question = {
   answerability: string;
 };
 export type Row = {
-  hits: { i: number; score: number }[];
+  verification?: {
+    verifier_used: string;
+    faithfulness_score: number | null;
+    flagged_claims: string[];
+    warning?: string;
+  };
+  structured?: unknown;
+  quotes?: unknown[];
+  truncated?: boolean;
+  stages?: Record<string, number>;
+  models?: object;
+  index?: object;
+  rerank_ms?: number;
+  trace?: string[];
+  context_chars?: number;
+  hits: {
+    before_rank?: number;
+    rank?: number;
+    first_score?: number;
+    i: number;
+    score: number;
+    context?: string;
+    neighbors?: number[];
+  }[];
   metrics: { recall: number; mrr: number; ndcg: number } | null;
   ms?: number;
   answer?: string;
@@ -56,13 +132,21 @@ export type Row = {
   generation_ms?: number;
 };
 export type Arm = {
+  samples?: Record<
+    string,
+    { kind: string; rows: [string, number][]; cosine?: number }
+  >;
+  error?: string;
+  lazy_index?: boolean;
   chunks: Passage[];
   rows: Row[];
   split_ms: number;
   build_ms: number;
   dimension: number;
+  indexes?: Record<string, number>;
 };
 export type Snapshot = {
+  sources: { name: string; sha256: string }[];
   arms: Arm[];
   questions: Question[];
   pages: Passage[];
@@ -95,7 +179,27 @@ export const pageName = (p: Passage) =>
 export function download(study: Study, csv = false) {
   const rows: unknown[][] = [
     [
+      "arm",
       "pipeline",
+      "reranker",
+      "threshold",
+      "split",
+      "unit",
+      "encoder",
+      "store",
+      "query_transform",
+      "compression",
+      "ordering",
+      "template",
+      "verifier",
+      "auto_faithfulness",
+      "size",
+      "overlap",
+      "top_k",
+      "context_chars",
+      "assessed",
+      "unsupported",
+      "abstained",
       "question_id",
       "answerability",
       "page_recall",
@@ -103,14 +207,39 @@ export function download(study: Study, csv = false) {
       "page_ndcg",
       "retrieval_ms",
       "generation_ms",
+      "rerank_ms",
+      "unsupported_rate",
       "error",
     ],
   ];
   const s = study.snapshot;
   s?.arms.forEach((a, i) =>
-    a.rows.forEach((r, j) =>
-      rows.push([
-        "AB"[i],
+    a.rows.forEach((r, j) => {
+      const arm = study.config.arms[i];
+      const review = study.reviews[i + "-" + j];
+      const claims = review?.claims.filter((c) => c.verdict !== "uncertain");
+      return rows.push([
+        letter(i),
+        arm.index,
+        arm.reranker ?? "none",
+        arm.strategy === "semantic" ? (arm.threshold ?? 0.75) : "",
+        arm.strategy,
+        arm.unit ?? "chars",
+        arm.embedding ?? "",
+        arm.backend ?? "",
+        arm.transform ?? "none",
+        arm.compressor ?? "none",
+        arm.ordering ?? "descending",
+        arm.template ?? "strict_grounded",
+        r.verification?.verifier_used ?? "",
+        r.verification?.faithfulness_score,
+        arm.size,
+        arm.overlap,
+        study.config.k,
+        r.context_chars,
+        claims?.length,
+        claims?.filter((c) => c.verdict !== "supported").length,
+        review?.abstained,
         s.questions[j].id,
         s.questions[j].answerability,
         r.metrics?.recall,
@@ -118,12 +247,28 @@ export function download(study: Study, csv = false) {
         r.metrics?.ndcg,
         r.ms,
         r.generation_ms,
+        r.rerank_ms,
+        claims?.length
+          ? claims.filter((c) => c.verdict !== "supported").length /
+            claims.length
+          : "",
         !!r.error,
-      ]),
-    ),
+      ]);
+    }),
   );
   const data = csv
-    ? rows.map((row) => row.join(",")).join("\r\n")
+    ? rows
+        .map((row) =>
+          row
+            .map((value) => {
+              const text = String(value ?? "");
+              return /[",\r\n]/.test(text)
+                ? '"' + text.replaceAll('"', '""') + '"'
+                : text;
+            })
+            .join(","),
+        )
+        .join("\r\n")
     : JSON.stringify(study, null, 2);
   const link = document.createElement("a");
   link.href = URL.createObjectURL(

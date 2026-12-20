@@ -1,3 +1,4 @@
+import { letter } from "./model";
 import { useState } from "react";
 import { Passage } from "./model";
 
@@ -16,9 +17,11 @@ function locate(text: string, pieces: Piece[]) {
 export function BoundaryMap({
   source,
   groups,
+  pair,
 }: {
   source: Passage;
   groups: Piece[][];
+  pair: number[];
 }) {
   const spans = groups.map((g) => locate(source.text, g));
   const [choice, pick] = useState({ arm: 0, slot: 0 });
@@ -39,12 +42,14 @@ export function BoundaryMap({
       {spans.map((group, i) => (
         <div className={"side" + i} key={i}>
           <div className="line">
-            <b className="badge">{"AB"[i]}</b>
+            <b className="badge">{letter(pair[i])}</b>
             <div className="track">
               {group.map((span, j) => (
                 <button
                   key={span.i}
-                  aria-label={"Show " + "AB"[i] + " chunk " + (span.i + 1)}
+                  aria-label={
+                    "Show " + letter(pair[i]) + " chunk " + (span.i + 1)
+                  }
                   title={"Chunk " + (span.i + 1)}
                   aria-pressed={selected === span}
                   style={{
@@ -65,10 +70,10 @@ export function BoundaryMap({
       {selected && (
         <div className={"side" + choice.arm}>
           <p>
-            {"AB"[choice.arm]} #{selected.i + 1} overlaps{" "}
+            {letter(pair[choice.arm])} #{selected.i + 1} overlaps{" "}
             {intersecting.length
               ? intersecting
-                  .map((c) => "BA"[choice.arm] + " #" + (c.i + 1))
+                  .map((c) => letter(pair[1 - choice.arm]) + " #" + (c.i + 1))
                   .join(", ")
               : "no mapped chunk in the other pipeline"}
             .

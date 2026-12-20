@@ -518,6 +518,9 @@ def create_app(
     @application.post("/api/retrieve")
     @application.post("/retrieve")
     def retrieve_only(request: RetrieveRequest) -> dict[str, object]:
+        return retrieve_from(request, repo, resolved_data_dir)
+
+    def retrieve_from(request, repo, resolved_data_dir):
         query = request.query.strip()
         if not query:
             raise HTTPException(status_code=422, detail="Query cannot be blank.")
@@ -841,7 +844,10 @@ def create_app(
         }
 
     from app.studies import register_studies
-    register_studies(application, repo, model_client)
+    def library_retrieve(options, isolated_repo, directory):
+        return retrieve_from(RetrieveRequest(**options), isolated_repo, directory)
+
+    register_studies(application, repo, model_client, library_retrieve)
     return application
 
 
@@ -1305,6 +1311,10 @@ def _execute_retrieval(
         agent_trace = trace_notes
 
     documents_by_id = {doc["id"]: doc for doc in repo.list_documents()}
+    # Context generated at indexing time is not source evidence.
+    from dataclasses import replace
+    raw_results = [replace(r,chunk=replace(r.chunk,content=r.chunk.raw_content))
+                   if r.chunk.chunking_strategy=="contextual" and r.chunk.raw_content else r for r in raw_results]
     expanded_candidates = expand_retrieved_context(raw_results, chunks, documents_by_id)
 
     try:

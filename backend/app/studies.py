@@ -1,17 +1,17 @@
 """Small single-process job runner. SQLite keeps snapshots separate from live chunks."""
 
-from datetime import datetime, timezone
 import json
 import sqlite3
-from threading import Thread, Lock, Event
+import zlib
+from datetime import datetime, timezone
+from threading import Event, Lock, Thread
 from typing import Literal
 from uuid import uuid4
-import zlib
 
 from fastapi import HTTPException
 from pydantic import BaseModel, Field
 
-from app.study_engine import Study, execute
+from app.study_engine import Study, Live, execute
 
 
 class Claim(BaseModel):
@@ -26,10 +26,23 @@ class Review(BaseModel):
 
 
 class Cancelled(Exception):
-    pass
+    cancelled = True
 
 
-def register_studies(app, repo, client):
+def register_studies(app, repo, client, library):
+    @app.post("/api/workspace")
+    def workspace(config: Live):
+        config.questions = " ".join(config.questions.splitlines()).strip()
+        if not config.inspect_only and not config.questions.strip():
+            raise HTTPException(422, "Enter a question.")
+        try:
+            data = execute(config, repo, client, lambda *args: None, library)
+        except Exception as exc:
+            raise HTTPException(422, str(exc)) from exc
+        if data["arms"][0].get("error"):
+            raise HTTPException(422, data["arms"][0]["error"])
+        return data
+
     lock = Lock()
     active = {}
 
@@ -60,7 +73,11 @@ def register_studies(app, repo, client):
             if stop.is_set():
                 raise Cancelled()
             with connect() as db:
-                if snapshot and config.generate:
+                if snapshot and (
+                    config.generate
+                    or snapshot.get("generator")
+                    or snapshot.get("embedder")
+                ):
                     data = zlib.compress(json.dumps(snapshot).encode(), level=1)
                     db.execute(
                         "UPDATE studies SET stage=?, snapshot=? WHERE id=?",
@@ -70,7 +87,7 @@ def register_studies(app, repo, client):
                     db.execute("UPDATE studies SET stage=? WHERE id=?", (stage, sid))
 
         try:
-            partial = execute(config, repo, client, checkpoint)
+            partial = execute(config, repo, client, checkpoint, library)
             status, stage = "complete", "Complete"
         except Cancelled:
             status, stage = "cancelled", "Cancelled between steps"
@@ -152,11 +169,12 @@ def register_studies(app, repo, client):
         with connect() as db:
             db.execute("BEGIN IMMEDIATE")
             row = require(db, sid)
-            if row["status"] != "complete" or side not in (0, 1) or number < 0:
+            if row["status"] != "complete" or side < 0 or number < 0:
                 raise HTTPException(400, "Select a completed answer.")
-            responses = json.loads(zlib.decompress(row["snapshot"]))["arms"][side][
-                "rows"
-            ]
+            arms = json.loads(zlib.decompress(row["snapshot"]))["arms"]
+            if side >= len(arms):
+                raise HTTPException(404, "Pipeline not found.")
+            responses = arms[side]["rows"]
             if (
                 number >= len(responses)
                 or not responses[number].get("answer", "").strip()

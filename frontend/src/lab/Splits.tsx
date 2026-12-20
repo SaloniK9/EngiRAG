@@ -1,3 +1,5 @@
+import { IndexSamples } from "./IndexSamples";
+import { letter } from "./model";
 import { BoundaryMap } from "./BoundaryMap";
 import { useState } from "react";
 import { Config, Snapshot, ms, pageName, strategies } from "./model";
@@ -6,10 +8,12 @@ export function Splits({
   snap,
   config,
   initial,
+  pair,
 }: {
   snap: Snapshot;
   config: Config;
   initial: number;
+  pair: number[];
 }) {
   const [page, setPage] = useState(initial);
   const source = snap.pages[page];
@@ -28,28 +32,42 @@ export function Splits({
         {snap.arms.map((arm, i) => (
           <section key={i} className={"paper stack side" + i}>
             <div className="line">
-              <b className="badge">{"AB"[i]}</b>
+              <b className="badge">{letter(pair[i])}</b>
               <h3>
                 {strategies[config.arms[i].strategy]} · {config.arms[i].index}
               </h3>
             </div>
             <div className="line spread">
+              {arm.error && <p role="alert">{arm.error}</p>}
               <p>Split · {arm.chunks.length} chunks</p>
               <b>{ms(arm.split_ms)}</b>
             </div>
             <div className="line spread">
               <p>
-                Build · {arm.dimension}{" "}
-                {config.arms[i].index === "Dense" ? "dimensions" : "terms"}
+                Build ·{" "}
+                {arm.lazy_index
+                  ? "Temporary corpus · search index built on query"
+                  : arm.indexes && Object.keys(arm.indexes).length
+                    ? Object.entries(arm.indexes)
+                        .map(
+                          ([name, n]) =>
+                            name +
+                            " " +
+                            n +
+                            (name === "Dense" ? "d" : " terms"),
+                        )
+                        .join(" + ")
+                    : arm.dimension || "—"}
               </p>
               <b>{ms(arm.build_ms)}</b>
             </div>
             <div className="line spread">
               <p>
-                {config.arms[i].size} characters · {config.arms[i].overlap}{" "}
-                requested overlap
+                {config.arms[i].size} {config.arms[i].unit ?? "chars"} ·{" "}
+                {config.arms[i].overlap} requested overlap
               </p>
             </div>
+            <IndexSamples arm={arm} />
           </section>
         ))}
       </div>
@@ -64,7 +82,12 @@ export function Splits({
             ))}
           </select>
         </label>
-        <BoundaryMap key={"map" + page} source={source} groups={groups} />
+        <BoundaryMap
+          key={"map" + page + ":" + pair.join("-")}
+          source={source}
+          groups={groups}
+          pair={pair}
+        />
         <details key={page}>
           <summary>Read extracted source text</summary>
           <pre>{source.text}</pre>
@@ -78,7 +101,7 @@ export function Splits({
         {groups.map((group, i) => (
           <section className={"paper stack side" + i} key={i}>
             <div className="line">
-              <b className="badge">{"AB"[i]}</b>
+              <b className="badge">{letter(pair[i])}</b>
               <h3>{group.length} chunks on this page</h3>
             </div>
             {group.map((c) => (
