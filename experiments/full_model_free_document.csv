@@ -1,0 +1,591 @@
+config_id,chunk_label,retrieval,embedding,document,n_scored,recall_at_5,mrr,ndcg_at_5
+fixed__bm25,fixed(1000/150),BM25,none,01_LM358.pdf,5,0.6,0.5,0.52619
+fixed__bm25,fixed(1000/150),BM25,none,02_L293D.pdf,5,0.9,0.7,0.70684
+fixed__bm25,fixed(1000/150),BM25,none,03_BMP280.pdf,5,0.8,0.39,0.48969
+fixed__bm25,fixed(1000/150),BM25,none,04_ADXL345.pdf,5,0.4,0.45,0.37544
+fixed__bm25,fixed(1000/150),BM25,none,05_NE555.pdf,4,0.25,0.0625,0.10767
+fixed__bm25,fixed(1000/150),BM25,none,06_ULN2003A.pdf,5,0.5,0.36667,0.37737
+fixed__bm25,fixed(1000/150),BM25,none,07_STM32F103.pdf,5,0.4,0.4,0.4
+fixed__bm25,fixed(1000/150),BM25,none,08_RP2040.pdf,3,0.0,0,0.0
+fixed__bm25,fixed(1000/150),BM25,none,09_ESP32.pdf,4,0.375,0.20833,0.22171
+fixed__bm25,fixed(1000/150),BM25,none,10_Siemens_S7_1200.pdf,3,0.66667,0.66667,0.66667
+fixed__tf_idf,fixed(1000/150),TF-IDF,none,01_LM358.pdf,5,0.8,0.6,0.65237
+fixed__tf_idf,fixed(1000/150),TF-IDF,none,02_L293D.pdf,5,0.7,0.7,0.64526
+fixed__tf_idf,fixed(1000/150),TF-IDF,none,03_BMP280.pdf,5,0.4,0.3,0.32619
+fixed__tf_idf,fixed(1000/150),TF-IDF,none,04_ADXL345.pdf,5,0.5,0.43333,0.4
+fixed__tf_idf,fixed(1000/150),TF-IDF,none,05_NE555.pdf,4,0.75,0.29167,0.40773
+fixed__tf_idf,fixed(1000/150),TF-IDF,none,06_ULN2003A.pdf,5,0.5,0.25,0.28969
+fixed__tf_idf,fixed(1000/150),TF-IDF,none,07_STM32F103.pdf,5,0.4,0.3,0.32619
+fixed__tf_idf,fixed(1000/150),TF-IDF,none,08_RP2040.pdf,3,0.0,0,0.0
+fixed__tf_idf,fixed(1000/150),TF-IDF,none,09_ESP32.pdf,4,0.125,0.0625,0.06602
+fixed__tf_idf,fixed(1000/150),TF-IDF,none,10_Siemens_S7_1200.pdf,3,0.66667,0.44444,0.5
+fixed__lexical_fusion,fixed(1000/150),Lexical fusion,none,01_LM358.pdf,5,0.8,0.8,0.8
+fixed__lexical_fusion,fixed(1000/150),Lexical fusion,none,02_L293D.pdf,5,0.8,0.8,0.74333
+fixed__lexical_fusion,fixed(1000/150),Lexical fusion,none,03_BMP280.pdf,5,0.6,0.35,0.41232
+fixed__lexical_fusion,fixed(1000/150),Lexical fusion,none,04_ADXL345.pdf,5,0.4,0.35,0.33018
+fixed__lexical_fusion,fixed(1000/150),Lexical fusion,none,05_NE555.pdf,4,0.25,0.125,0.15773
+fixed__lexical_fusion,fixed(1000/150),Lexical fusion,none,06_ULN2003A.pdf,5,0.5,0.35,0.36351
+fixed__lexical_fusion,fixed(1000/150),Lexical fusion,none,07_STM32F103.pdf,5,0.4,0.4,0.4
+fixed__lexical_fusion,fixed(1000/150),Lexical fusion,none,08_RP2040.pdf,3,0.0,0,0.0
+fixed__lexical_fusion,fixed(1000/150),Lexical fusion,none,09_ESP32.pdf,4,0.375,0.25,0.25445
+fixed__lexical_fusion,fixed(1000/150),Lexical fusion,none,10_Siemens_S7_1200.pdf,3,0.66667,0.66667,0.66667
+fixed__page_first,fixed(1000/150),Page-first,none,01_LM358.pdf,5,1.0,0.9,0.92619
+fixed__page_first,fixed(1000/150),Page-first,none,02_L293D.pdf,5,0.8,1.0,0.8292
+fixed__page_first,fixed(1000/150),Page-first,none,03_BMP280.pdf,5,0.4,0.4,0.4
+fixed__page_first,fixed(1000/150),Page-first,none,04_ADXL345.pdf,5,0.3,0.3,0.27737
+fixed__page_first,fixed(1000/150),Page-first,none,05_NE555.pdf,4,0.75,0.41667,0.5
+fixed__page_first,fixed(1000/150),Page-first,none,06_ULN2003A.pdf,5,0.2,0.1,0.12619
+fixed__page_first,fixed(1000/150),Page-first,none,07_STM32F103.pdf,5,0.2,0.2,0.2
+fixed__page_first,fixed(1000/150),Page-first,none,08_RP2040.pdf,3,0.0,0,0.0
+fixed__page_first,fixed(1000/150),Page-first,none,09_ESP32.pdf,4,0.5,0.20833,0.28273
+fixed__page_first,fixed(1000/150),Page-first,none,10_Siemens_S7_1200.pdf,3,1.0,0.77778,0.83333
+fixed__corrective_retrieval,fixed(1000/150),Corrective retrieval,none,01_LM358.pdf,5,0.8,0.55,0.61232
+fixed__corrective_retrieval,fixed(1000/150),Corrective retrieval,none,02_L293D.pdf,5,0.7,0.65,0.6207
+fixed__corrective_retrieval,fixed(1000/150),Corrective retrieval,none,03_BMP280.pdf,5,0.8,0.38,0.48093
+fixed__corrective_retrieval,fixed(1000/150),Corrective retrieval,none,04_ADXL345.pdf,5,0.4,0.29,0.30025
+fixed__corrective_retrieval,fixed(1000/150),Corrective retrieval,none,05_NE555.pdf,4,0.25,0.08333,0.125
+fixed__corrective_retrieval,fixed(1000/150),Corrective retrieval,none,06_ULN2003A.pdf,5,0.6,0.36667,0.42481
+fixed__corrective_retrieval,fixed(1000/150),Corrective retrieval,none,07_STM32F103.pdf,5,0.4,0.4,0.4
+fixed__corrective_retrieval,fixed(1000/150),Corrective retrieval,none,08_RP2040.pdf,3,0.0,0,0.0
+fixed__corrective_retrieval,fixed(1000/150),Corrective retrieval,none,09_ESP32.pdf,4,0.375,0.33333,0.32664
+fixed__corrective_retrieval,fixed(1000/150),Corrective retrieval,none,10_Siemens_S7_1200.pdf,3,0.66667,0.66667,0.66667
+fixed__mmr,fixed(1000/150),MMR,none,01_LM358.pdf,5,1.0,0.59,0.68969
+fixed__mmr,fixed(1000/150),MMR,none,02_L293D.pdf,5,0.9,0.68,0.6927
+fixed__mmr,fixed(1000/150),MMR,none,03_BMP280.pdf,5,0.8,0.40667,0.50356
+fixed__mmr,fixed(1000/150),MMR,none,04_ADXL345.pdf,5,0.4,0.45,0.37544
+fixed__mmr,fixed(1000/150),MMR,none,05_NE555.pdf,4,0.25,0.0625,0.10767
+fixed__mmr,fixed(1000/150),MMR,none,06_ULN2003A.pdf,5,0.5,0.36667,0.37737
+fixed__mmr,fixed(1000/150),MMR,none,07_STM32F103.pdf,5,0.4,0.4,0.4
+fixed__mmr,fixed(1000/150),MMR,none,08_RP2040.pdf,3,0.0,0,0.0
+fixed__mmr,fixed(1000/150),MMR,none,09_ESP32.pdf,4,0.25,0.08333,0.125
+fixed__mmr,fixed(1000/150),MMR,none,10_Siemens_S7_1200.pdf,3,0.66667,0.66667,0.66667
+fixed__two_stage_rerank,fixed(1000/150),Two-stage rerank,none,01_LM358.pdf,5,0.8,0.7,0.72619
+fixed__two_stage_rerank,fixed(1000/150),Two-stage rerank,none,02_L293D.pdf,5,0.7,0.7,0.64526
+fixed__two_stage_rerank,fixed(1000/150),Two-stage rerank,none,03_BMP280.pdf,5,0.6,0.45,0.48614
+fixed__two_stage_rerank,fixed(1000/150),Two-stage rerank,none,04_ADXL345.pdf,5,0.3,0.3,0.27737
+fixed__two_stage_rerank,fixed(1000/150),Two-stage rerank,none,05_NE555.pdf,4,0.5,0.20833,0.28273
+fixed__two_stage_rerank,fixed(1000/150),Two-stage rerank,none,06_ULN2003A.pdf,5,0.5,0.34,0.35474
+fixed__two_stage_rerank,fixed(1000/150),Two-stage rerank,none,07_STM32F103.pdf,5,0.4,0.3,0.32619
+fixed__two_stage_rerank,fixed(1000/150),Two-stage rerank,none,08_RP2040.pdf,3,0.0,0,0.0
+fixed__two_stage_rerank,fixed(1000/150),Two-stage rerank,none,09_ESP32.pdf,4,0.375,0.25,0.25445
+fixed__two_stage_rerank,fixed(1000/150),Two-stage rerank,none,10_Siemens_S7_1200.pdf,3,0.66667,0.44444,0.5
+fixed__feedback,fixed(1000/150),Feedback,none,01_LM358.pdf,5,0.6,0.6,0.6
+fixed__feedback,fixed(1000/150),Feedback,none,02_L293D.pdf,5,0.9,0.6,0.66158
+fixed__feedback,fixed(1000/150),Feedback,none,03_BMP280.pdf,5,0.8,0.38,0.48093
+fixed__feedback,fixed(1000/150),Feedback,none,04_ADXL345.pdf,5,0.4,0.31667,0.31413
+fixed__feedback,fixed(1000/150),Feedback,none,05_NE555.pdf,4,0.25,0.0625,0.10767
+fixed__feedback,fixed(1000/150),Feedback,none,06_ULN2003A.pdf,5,0.5,0.5,0.47737
+fixed__feedback,fixed(1000/150),Feedback,none,07_STM32F103.pdf,5,0.4,0.4,0.4
+fixed__feedback,fixed(1000/150),Feedback,none,08_RP2040.pdf,3,0.0,0,0.0
+fixed__feedback,fixed(1000/150),Feedback,none,09_ESP32.pdf,4,0.375,0.33333,0.32664
+fixed__feedback,fixed(1000/150),Feedback,none,10_Siemens_S7_1200.pdf,3,0.66667,0.66667,0.66667
+fixed__decomposition,fixed(1000/150),Decomposition,none,01_LM358.pdf,5,0.8,0.7,0.72619
+fixed__decomposition,fixed(1000/150),Decomposition,none,02_L293D.pdf,5,0.8,0.65,0.65402
+fixed__decomposition,fixed(1000/150),Decomposition,none,03_BMP280.pdf,5,0.8,0.39,0.48969
+fixed__decomposition,fixed(1000/150),Decomposition,none,04_ADXL345.pdf,5,0.4,0.46667,0.38394
+fixed__decomposition,fixed(1000/150),Decomposition,none,05_NE555.pdf,4,0.25,0.0625,0.10767
+fixed__decomposition,fixed(1000/150),Decomposition,none,06_ULN2003A.pdf,5,0.6,0.46667,0.5
+fixed__decomposition,fixed(1000/150),Decomposition,none,07_STM32F103.pdf,5,0.4,0.4,0.4
+fixed__decomposition,fixed(1000/150),Decomposition,none,08_RP2040.pdf,3,0.0,0,0.0
+fixed__decomposition,fixed(1000/150),Decomposition,none,09_ESP32.pdf,4,0.375,0.20833,0.22171
+fixed__decomposition,fixed(1000/150),Decomposition,none,10_Siemens_S7_1200.pdf,3,0.66667,0.4,0.46228
+fixed__graph_walk,fixed(1000/150),Graph walk,none,01_LM358.pdf,5,0.8,0.46667,0.55237
+fixed__graph_walk,fixed(1000/150),Graph walk,none,02_L293D.pdf,5,0.7,0.65,0.6122
+fixed__graph_walk,fixed(1000/150),Graph walk,none,03_BMP280.pdf,5,0.4,0.3,0.32619
+fixed__graph_walk,fixed(1000/150),Graph walk,none,04_ADXL345.pdf,5,0.5,0.35,0.37762
+fixed__graph_walk,fixed(1000/150),Graph walk,none,05_NE555.pdf,4,0.25,0.0625,0.10767
+fixed__graph_walk,fixed(1000/150),Graph walk,none,06_ULN2003A.pdf,5,0.5,0.36667,0.37737
+fixed__graph_walk,fixed(1000/150),Graph walk,none,07_STM32F103.pdf,5,0.4,0.4,0.4
+fixed__graph_walk,fixed(1000/150),Graph walk,none,08_RP2040.pdf,3,0.0,0,0.0
+fixed__graph_walk,fixed(1000/150),Graph walk,none,09_ESP32.pdf,4,0.375,0.33333,0.27829
+fixed__graph_walk,fixed(1000/150),Graph walk,none,10_Siemens_S7_1200.pdf,3,0.66667,0.66667,0.66667
+fixed__adaptive_routing,fixed(1000/150),Adaptive routing,none,01_LM358.pdf,5,0.8,0.7,0.72619
+fixed__adaptive_routing,fixed(1000/150),Adaptive routing,none,02_L293D.pdf,5,0.8,0.55,0.60876
+fixed__adaptive_routing,fixed(1000/150),Adaptive routing,none,03_BMP280.pdf,5,0.8,0.38,0.48093
+fixed__adaptive_routing,fixed(1000/150),Adaptive routing,none,04_ADXL345.pdf,5,0.4,0.33333,0.32263
+fixed__adaptive_routing,fixed(1000/150),Adaptive routing,none,05_NE555.pdf,4,0.25,0.0625,0.10767
+fixed__adaptive_routing,fixed(1000/150),Adaptive routing,none,06_ULN2003A.pdf,5,0.6,0.46667,0.5
+fixed__adaptive_routing,fixed(1000/150),Adaptive routing,none,07_STM32F103.pdf,5,0.4,0.4,0.4
+fixed__adaptive_routing,fixed(1000/150),Adaptive routing,none,08_RP2040.pdf,3,0.0,0,0.0
+fixed__adaptive_routing,fixed(1000/150),Adaptive routing,none,09_ESP32.pdf,4,0.375,0.375,0.34671
+fixed__adaptive_routing,fixed(1000/150),Adaptive routing,none,10_Siemens_S7_1200.pdf,3,0.66667,0.4,0.46228
+fixed__bm25_lexical_rerank,fixed(1000/150),BM25 + Lexical rerank,none,01_LM358.pdf,5,0.8,0.8,0.8
+fixed__bm25_lexical_rerank,fixed(1000/150),BM25 + Lexical rerank,none,02_L293D.pdf,5,0.7,0.56667,0.57544
+fixed__bm25_lexical_rerank,fixed(1000/150),BM25 + Lexical rerank,none,03_BMP280.pdf,5,0.4,0.26667,0.3
+fixed__bm25_lexical_rerank,fixed(1000/150),BM25 + Lexical rerank,none,04_ADXL345.pdf,5,0.5,0.46667,0.43138
+fixed__bm25_lexical_rerank,fixed(1000/150),BM25 + Lexical rerank,none,05_NE555.pdf,4,0.25,0.125,0.15773
+fixed__bm25_lexical_rerank,fixed(1000/150),BM25 + Lexical rerank,none,06_ULN2003A.pdf,5,0.5,0.36667,0.37737
+fixed__bm25_lexical_rerank,fixed(1000/150),BM25 + Lexical rerank,none,07_STM32F103.pdf,5,0.4,0.4,0.4
+fixed__bm25_lexical_rerank,fixed(1000/150),BM25 + Lexical rerank,none,08_RP2040.pdf,3,0.0,0,0.0
+fixed__bm25_lexical_rerank,fixed(1000/150),BM25 + Lexical rerank,none,09_ESP32.pdf,4,0.25,0.08333,0.125
+fixed__bm25_lexical_rerank,fixed(1000/150),BM25 + Lexical rerank,none,10_Siemens_S7_1200.pdf,3,0.66667,0.66667,0.66667
+fixed__library_graph_entities,fixed(1000/150),Library · Graph Entities,none,01_LM358.pdf,5,0.0,0,0.0
+fixed__library_graph_entities,fixed(1000/150),Library · Graph Entities,none,02_L293D.pdf,5,0.0,0,0.0
+fixed__library_graph_entities,fixed(1000/150),Library · Graph Entities,none,03_BMP280.pdf,5,0.0,0,0.0
+fixed__library_graph_entities,fixed(1000/150),Library · Graph Entities,none,04_ADXL345.pdf,5,0.0,0,0.0
+fixed__library_graph_entities,fixed(1000/150),Library · Graph Entities,none,05_NE555.pdf,4,0.0,0,0.0
+fixed__library_graph_entities,fixed(1000/150),Library · Graph Entities,none,06_ULN2003A.pdf,5,0.0,0,0.0
+fixed__library_graph_entities,fixed(1000/150),Library · Graph Entities,none,07_STM32F103.pdf,5,0.2,0.06667,0.1
+fixed__library_graph_entities,fixed(1000/150),Library · Graph Entities,none,08_RP2040.pdf,3,0.0,0,0.0
+fixed__library_graph_entities,fixed(1000/150),Library · Graph Entities,none,09_ESP32.pdf,4,0.25,0.25,0.25
+fixed__library_graph_entities,fixed(1000/150),Library · Graph Entities,none,10_Siemens_S7_1200.pdf,3,0.66667,0.66667,0.66667
+recursive__bm25,recursive(1000/150),BM25,none,01_LM358.pdf,5,0.8,0.55,0.61232
+recursive__bm25,recursive(1000/150),BM25,none,02_L293D.pdf,5,0.9,0.7,0.70684
+recursive__bm25,recursive(1000/150),BM25,none,03_BMP280.pdf,5,0.8,0.39,0.48969
+recursive__bm25,recursive(1000/150),BM25,none,04_ADXL345.pdf,5,0.5,0.6,0.4927
+recursive__bm25,recursive(1000/150),BM25,none,05_NE555.pdf,4,0.25,0.125,0.15773
+recursive__bm25,recursive(1000/150),BM25,none,06_ULN2003A.pdf,5,0.5,0.36667,0.37737
+recursive__bm25,recursive(1000/150),BM25,none,07_STM32F103.pdf,5,0.4,0.4,0.4
+recursive__bm25,recursive(1000/150),BM25,none,08_RP2040.pdf,3,0.0,0,0.0
+recursive__bm25,recursive(1000/150),BM25,none,09_ESP32.pdf,4,0.375,0.16667,0.20164
+recursive__bm25,recursive(1000/150),BM25,none,10_Siemens_S7_1200.pdf,3,0.66667,0.66667,0.66667
+recursive__tf_idf,recursive(1000/150),TF-IDF,none,01_LM358.pdf,5,0.8,0.7,0.72619
+recursive__tf_idf,recursive(1000/150),TF-IDF,none,02_L293D.pdf,5,0.8,0.66667,0.67664
+recursive__tf_idf,recursive(1000/150),TF-IDF,none,03_BMP280.pdf,5,0.4,0.3,0.32619
+recursive__tf_idf,recursive(1000/150),TF-IDF,none,04_ADXL345.pdf,5,0.5,0.43333,0.4
+recursive__tf_idf,recursive(1000/150),TF-IDF,none,05_NE555.pdf,4,0.75,0.375,0.4732
+recursive__tf_idf,recursive(1000/150),TF-IDF,none,06_ULN2003A.pdf,5,0.5,0.21667,0.27364
+recursive__tf_idf,recursive(1000/150),TF-IDF,none,07_STM32F103.pdf,5,0.4,0.3,0.32619
+recursive__tf_idf,recursive(1000/150),TF-IDF,none,08_RP2040.pdf,3,0.0,0,0.0
+recursive__tf_idf,recursive(1000/150),TF-IDF,none,09_ESP32.pdf,4,0.125,0.0625,0.06602
+recursive__tf_idf,recursive(1000/150),TF-IDF,none,10_Siemens_S7_1200.pdf,3,0.66667,0.44444,0.5
+recursive__lexical_fusion,recursive(1000/150),Lexical fusion,none,01_LM358.pdf,5,0.8,0.8,0.8
+recursive__lexical_fusion,recursive(1000/150),Lexical fusion,none,02_L293D.pdf,5,0.8,0.7,0.69807
+recursive__lexical_fusion,recursive(1000/150),Lexical fusion,none,03_BMP280.pdf,5,0.6,0.46667,0.5
+recursive__lexical_fusion,recursive(1000/150),Lexical fusion,none,04_ADXL345.pdf,5,0.5,0.5,0.45281
+recursive__lexical_fusion,recursive(1000/150),Lexical fusion,none,05_NE555.pdf,4,0.25,0.125,0.15773
+recursive__lexical_fusion,recursive(1000/150),Lexical fusion,none,06_ULN2003A.pdf,5,0.5,0.31667,0.34745
+recursive__lexical_fusion,recursive(1000/150),Lexical fusion,none,07_STM32F103.pdf,5,0.4,0.4,0.4
+recursive__lexical_fusion,recursive(1000/150),Lexical fusion,none,08_RP2040.pdf,3,0.0,0,0.0
+recursive__lexical_fusion,recursive(1000/150),Lexical fusion,none,09_ESP32.pdf,4,0.375,0.16667,0.20164
+recursive__lexical_fusion,recursive(1000/150),Lexical fusion,none,10_Siemens_S7_1200.pdf,3,0.66667,0.66667,0.66667
+recursive__page_first,recursive(1000/150),Page-first,none,01_LM358.pdf,5,1.0,0.86667,0.9
+recursive__page_first,recursive(1000/150),Page-first,none,02_L293D.pdf,5,0.8,1.0,0.8292
+recursive__page_first,recursive(1000/150),Page-first,none,03_BMP280.pdf,5,0.4,0.4,0.4
+recursive__page_first,recursive(1000/150),Page-first,none,04_ADXL345.pdf,5,0.3,0.4,0.32263
+recursive__page_first,recursive(1000/150),Page-first,none,05_NE555.pdf,4,0.5,0.16667,0.25
+recursive__page_first,recursive(1000/150),Page-first,none,06_ULN2003A.pdf,5,0.2,0.1,0.12619
+recursive__page_first,recursive(1000/150),Page-first,none,07_STM32F103.pdf,5,0.2,0.2,0.2
+recursive__page_first,recursive(1000/150),Page-first,none,08_RP2040.pdf,3,0.0,0,0.0
+recursive__page_first,recursive(1000/150),Page-first,none,09_ESP32.pdf,4,0.5,0.20833,0.28273
+recursive__page_first,recursive(1000/150),Page-first,none,10_Siemens_S7_1200.pdf,3,1.0,0.83333,0.87698
+recursive__corrective_retrieval,recursive(1000/150),Corrective retrieval,none,01_LM358.pdf,5,0.8,0.55,0.61232
+recursive__corrective_retrieval,recursive(1000/150),Corrective retrieval,none,02_L293D.pdf,5,0.7,0.65,0.6207
+recursive__corrective_retrieval,recursive(1000/150),Corrective retrieval,none,03_BMP280.pdf,5,0.8,0.38,0.48093
+recursive__corrective_retrieval,recursive(1000/150),Corrective retrieval,none,04_ADXL345.pdf,5,0.4,0.6,0.44526
+recursive__corrective_retrieval,recursive(1000/150),Corrective retrieval,none,05_NE555.pdf,4,0.25,0.125,0.15773
+recursive__corrective_retrieval,recursive(1000/150),Corrective retrieval,none,06_ULN2003A.pdf,5,0.5,0.36667,0.37737
+recursive__corrective_retrieval,recursive(1000/150),Corrective retrieval,none,07_STM32F103.pdf,5,0.4,0.4,0.4
+recursive__corrective_retrieval,recursive(1000/150),Corrective retrieval,none,08_RP2040.pdf,3,0.0,0,0.0
+recursive__corrective_retrieval,recursive(1000/150),Corrective retrieval,none,09_ESP32.pdf,4,0.375,0.33333,0.32664
+recursive__corrective_retrieval,recursive(1000/150),Corrective retrieval,none,10_Siemens_S7_1200.pdf,3,0.66667,0.66667,0.66667
+recursive__mmr,recursive(1000/150),MMR,none,01_LM358.pdf,5,0.8,0.56667,0.62619
+recursive__mmr,recursive(1000/150),MMR,none,02_L293D.pdf,5,0.9,0.69,0.69807
+recursive__mmr,recursive(1000/150),MMR,none,03_BMP280.pdf,5,0.8,0.40667,0.50356
+recursive__mmr,recursive(1000/150),MMR,none,04_ADXL345.pdf,5,0.4,0.6,0.44526
+recursive__mmr,recursive(1000/150),MMR,none,05_NE555.pdf,4,0.25,0.08333,0.125
+recursive__mmr,recursive(1000/150),MMR,none,06_ULN2003A.pdf,5,0.5,0.36667,0.37737
+recursive__mmr,recursive(1000/150),MMR,none,07_STM32F103.pdf,5,0.4,0.4,0.4
+recursive__mmr,recursive(1000/150),MMR,none,08_RP2040.pdf,3,0.0,0,0.0
+recursive__mmr,recursive(1000/150),MMR,none,09_ESP32.pdf,4,0.375,0.14583,0.19102
+recursive__mmr,recursive(1000/150),MMR,none,10_Siemens_S7_1200.pdf,3,0.66667,0.66667,0.66667
+recursive__two_stage_rerank,recursive(1000/150),Two-stage rerank,none,01_LM358.pdf,5,0.8,0.8,0.8
+recursive__two_stage_rerank,recursive(1000/150),Two-stage rerank,none,02_L293D.pdf,5,0.7,0.7,0.64526
+recursive__two_stage_rerank,recursive(1000/150),Two-stage rerank,none,03_BMP280.pdf,5,0.6,0.45,0.48614
+recursive__two_stage_rerank,recursive(1000/150),Two-stage rerank,none,04_ADXL345.pdf,5,0.4,0.5,0.4
+recursive__two_stage_rerank,recursive(1000/150),Two-stage rerank,none,05_NE555.pdf,4,0.5,0.25,0.31546
+recursive__two_stage_rerank,recursive(1000/150),Two-stage rerank,none,06_ULN2003A.pdf,5,0.6,0.31667,0.39489
+recursive__two_stage_rerank,recursive(1000/150),Two-stage rerank,none,07_STM32F103.pdf,5,0.4,0.3,0.32619
+recursive__two_stage_rerank,recursive(1000/150),Two-stage rerank,none,08_RP2040.pdf,3,0.0,0,0.0
+recursive__two_stage_rerank,recursive(1000/150),Two-stage rerank,none,09_ESP32.pdf,4,0.375,0.25,0.25445
+recursive__two_stage_rerank,recursive(1000/150),Two-stage rerank,none,10_Siemens_S7_1200.pdf,3,0.66667,0.44444,0.5
+recursive__feedback,recursive(1000/150),Feedback,none,01_LM358.pdf,5,0.6,0.5,0.52619
+recursive__feedback,recursive(1000/150),Feedback,none,02_L293D.pdf,5,0.9,0.6,0.66158
+recursive__feedback,recursive(1000/150),Feedback,none,03_BMP280.pdf,5,0.6,0.34,0.40356
+recursive__feedback,recursive(1000/150),Feedback,none,04_ADXL345.pdf,5,0.5,0.6,0.4927
+recursive__feedback,recursive(1000/150),Feedback,none,05_NE555.pdf,4,0.5,0.25,0.31546
+recursive__feedback,recursive(1000/150),Feedback,none,06_ULN2003A.pdf,5,0.5,0.6,0.52263
+recursive__feedback,recursive(1000/150),Feedback,none,07_STM32F103.pdf,5,0.4,0.4,0.4
+recursive__feedback,recursive(1000/150),Feedback,none,08_RP2040.pdf,3,0.0,0,0.0
+recursive__feedback,recursive(1000/150),Feedback,none,09_ESP32.pdf,4,0.25,0.25,0.25
+recursive__feedback,recursive(1000/150),Feedback,none,10_Siemens_S7_1200.pdf,3,0.66667,0.66667,0.66667
+recursive__decomposition,recursive(1000/150),Decomposition,none,01_LM358.pdf,5,1.0,0.75,0.81232
+recursive__decomposition,recursive(1000/150),Decomposition,none,02_L293D.pdf,5,0.9,0.7,0.70684
+recursive__decomposition,recursive(1000/150),Decomposition,none,03_BMP280.pdf,5,0.8,0.49,0.56351
+recursive__decomposition,recursive(1000/150),Decomposition,none,04_ADXL345.pdf,5,0.5,0.5,0.45281
+recursive__decomposition,recursive(1000/150),Decomposition,none,05_NE555.pdf,4,0.0,0,0.0
+recursive__decomposition,recursive(1000/150),Decomposition,none,06_ULN2003A.pdf,5,0.6,0.46667,0.48394
+recursive__decomposition,recursive(1000/150),Decomposition,none,07_STM32F103.pdf,5,0.4,0.4,0.4
+recursive__decomposition,recursive(1000/150),Decomposition,none,08_RP2040.pdf,3,0.0,0,0.0
+recursive__decomposition,recursive(1000/150),Decomposition,none,09_ESP32.pdf,4,0.375,0.16667,0.20164
+recursive__decomposition,recursive(1000/150),Decomposition,none,10_Siemens_S7_1200.pdf,3,0.66667,0.4,0.46228
+recursive__graph_walk,recursive(1000/150),Graph walk,none,01_LM358.pdf,5,1.0,0.51667,0.63851
+recursive__graph_walk,recursive(1000/150),Graph walk,none,02_L293D.pdf,5,0.7,0.65,0.6122
+recursive__graph_walk,recursive(1000/150),Graph walk,none,03_BMP280.pdf,5,0.4,0.3,0.32619
+recursive__graph_walk,recursive(1000/150),Graph walk,none,04_ADXL345.pdf,5,0.5,0.5,0.42426
+recursive__graph_walk,recursive(1000/150),Graph walk,none,05_NE555.pdf,4,0.25,0.125,0.15773
+recursive__graph_walk,recursive(1000/150),Graph walk,none,06_ULN2003A.pdf,5,0.5,0.36667,0.37737
+recursive__graph_walk,recursive(1000/150),Graph walk,none,07_STM32F103.pdf,5,0.4,0.4,0.4
+recursive__graph_walk,recursive(1000/150),Graph walk,none,08_RP2040.pdf,3,0.0,0,0.0
+recursive__graph_walk,recursive(1000/150),Graph walk,none,09_ESP32.pdf,4,0.375,0.175,0.19343
+recursive__graph_walk,recursive(1000/150),Graph walk,none,10_Siemens_S7_1200.pdf,3,0.66667,0.66667,0.66667
+recursive__adaptive_routing,recursive(1000/150),Adaptive routing,none,01_LM358.pdf,5,0.8,0.7,0.72619
+recursive__adaptive_routing,recursive(1000/150),Adaptive routing,none,02_L293D.pdf,5,0.9,0.6,0.66158
+recursive__adaptive_routing,recursive(1000/150),Adaptive routing,none,03_BMP280.pdf,5,0.6,0.44,0.47737
+recursive__adaptive_routing,recursive(1000/150),Adaptive routing,none,04_ADXL345.pdf,5,0.5,0.5,0.45281
+recursive__adaptive_routing,recursive(1000/150),Adaptive routing,none,05_NE555.pdf,4,0.0,0,0.0
+recursive__adaptive_routing,recursive(1000/150),Adaptive routing,none,06_ULN2003A.pdf,5,0.6,0.46667,0.48394
+recursive__adaptive_routing,recursive(1000/150),Adaptive routing,none,07_STM32F103.pdf,5,0.4,0.4,0.4
+recursive__adaptive_routing,recursive(1000/150),Adaptive routing,none,08_RP2040.pdf,3,0.0,0,0.0
+recursive__adaptive_routing,recursive(1000/150),Adaptive routing,none,09_ESP32.pdf,4,0.375,0.33333,0.32664
+recursive__adaptive_routing,recursive(1000/150),Adaptive routing,none,10_Siemens_S7_1200.pdf,3,0.66667,0.4,0.46228
+recursive__bm25_lexical_rerank,recursive(1000/150),BM25 + Lexical rerank,none,01_LM358.pdf,5,0.8,0.55,0.61232
+recursive__bm25_lexical_rerank,recursive(1000/150),BM25 + Lexical rerank,none,02_L293D.pdf,5,0.7,0.6,0.5915
+recursive__bm25_lexical_rerank,recursive(1000/150),BM25 + Lexical rerank,none,03_BMP280.pdf,5,0.4,0.26667,0.3
+recursive__bm25_lexical_rerank,recursive(1000/150),BM25 + Lexical rerank,none,04_ADXL345.pdf,5,0.4,0.6,0.44526
+recursive__bm25_lexical_rerank,recursive(1000/150),BM25 + Lexical rerank,none,05_NE555.pdf,4,0.25,0.125,0.15773
+recursive__bm25_lexical_rerank,recursive(1000/150),BM25 + Lexical rerank,none,06_ULN2003A.pdf,5,0.5,0.33333,0.36131
+recursive__bm25_lexical_rerank,recursive(1000/150),BM25 + Lexical rerank,none,07_STM32F103.pdf,5,0.4,0.4,0.4
+recursive__bm25_lexical_rerank,recursive(1000/150),BM25 + Lexical rerank,none,08_RP2040.pdf,3,0.0,0,0.0
+recursive__bm25_lexical_rerank,recursive(1000/150),BM25 + Lexical rerank,none,09_ESP32.pdf,4,0.25,0.08333,0.125
+recursive__bm25_lexical_rerank,recursive(1000/150),BM25 + Lexical rerank,none,10_Siemens_S7_1200.pdf,3,0.66667,0.66667,0.66667
+recursive__library_graph_entities,recursive(1000/150),Library · Graph Entities,none,01_LM358.pdf,5,0.0,0,0.0
+recursive__library_graph_entities,recursive(1000/150),Library · Graph Entities,none,02_L293D.pdf,5,0.0,0,0.0
+recursive__library_graph_entities,recursive(1000/150),Library · Graph Entities,none,03_BMP280.pdf,5,0.0,0,0.0
+recursive__library_graph_entities,recursive(1000/150),Library · Graph Entities,none,04_ADXL345.pdf,5,0.0,0,0.0
+recursive__library_graph_entities,recursive(1000/150),Library · Graph Entities,none,05_NE555.pdf,4,0.0,0,0.0
+recursive__library_graph_entities,recursive(1000/150),Library · Graph Entities,none,06_ULN2003A.pdf,5,0.0,0,0.0
+recursive__library_graph_entities,recursive(1000/150),Library · Graph Entities,none,07_STM32F103.pdf,5,0.2,0.06667,0.1
+recursive__library_graph_entities,recursive(1000/150),Library · Graph Entities,none,08_RP2040.pdf,3,0.0,0,0.0
+recursive__library_graph_entities,recursive(1000/150),Library · Graph Entities,none,09_ESP32.pdf,4,0.25,0.25,0.25
+recursive__library_graph_entities,recursive(1000/150),Library · Graph Entities,none,10_Siemens_S7_1200.pdf,3,0.66667,0.66667,0.66667
+structure_aware__bm25,structure_aware(1000/150),BM25,none,01_LM358.pdf,5,0.6,0.5,0.52619
+structure_aware__bm25,structure_aware(1000/150),BM25,none,02_L293D.pdf,5,0.9,0.7,0.70684
+structure_aware__bm25,structure_aware(1000/150),BM25,none,03_BMP280.pdf,5,0.6,0.35,0.41232
+structure_aware__bm25,structure_aware(1000/150),BM25,none,04_ADXL345.pdf,5,0.4,0.6,0.44526
+structure_aware__bm25,structure_aware(1000/150),BM25,none,05_NE555.pdf,4,0.25,0.125,0.15773
+structure_aware__bm25,structure_aware(1000/150),BM25,none,06_ULN2003A.pdf,5,0.5,0.36667,0.37737
+structure_aware__bm25,structure_aware(1000/150),BM25,none,07_STM32F103.pdf,5,0.4,0.4,0.4
+structure_aware__bm25,structure_aware(1000/150),BM25,none,08_RP2040.pdf,3,0.0,0,0.0
+structure_aware__bm25,structure_aware(1000/150),BM25,none,09_ESP32.pdf,4,0.375,0.16667,0.20164
+structure_aware__bm25,structure_aware(1000/150),BM25,none,10_Siemens_S7_1200.pdf,3,0.66667,0.66667,0.66667
+structure_aware__tf_idf,structure_aware(1000/150),TF-IDF,none,01_LM358.pdf,5,0.8,0.7,0.72619
+structure_aware__tf_idf,structure_aware(1000/150),TF-IDF,none,02_L293D.pdf,5,0.8,0.66667,0.67664
+structure_aware__tf_idf,structure_aware(1000/150),TF-IDF,none,03_BMP280.pdf,5,0.4,0.3,0.32619
+structure_aware__tf_idf,structure_aware(1000/150),TF-IDF,none,04_ADXL345.pdf,5,0.5,0.43333,0.4
+structure_aware__tf_idf,structure_aware(1000/150),TF-IDF,none,05_NE555.pdf,4,0.75,0.33333,0.44046
+structure_aware__tf_idf,structure_aware(1000/150),TF-IDF,none,06_ULN2003A.pdf,5,0.5,0.25,0.28969
+structure_aware__tf_idf,structure_aware(1000/150),TF-IDF,none,07_STM32F103.pdf,5,0.4,0.3,0.32619
+structure_aware__tf_idf,structure_aware(1000/150),TF-IDF,none,08_RP2040.pdf,3,0.0,0,0.0
+structure_aware__tf_idf,structure_aware(1000/150),TF-IDF,none,09_ESP32.pdf,4,0.125,0.0625,0.06602
+structure_aware__tf_idf,structure_aware(1000/150),TF-IDF,none,10_Siemens_S7_1200.pdf,3,0.66667,0.44444,0.5
+structure_aware__lexical_fusion,structure_aware(1000/150),Lexical fusion,none,01_LM358.pdf,5,0.8,0.8,0.8
+structure_aware__lexical_fusion,structure_aware(1000/150),Lexical fusion,none,02_L293D.pdf,5,0.8,0.7,0.69807
+structure_aware__lexical_fusion,structure_aware(1000/150),Lexical fusion,none,03_BMP280.pdf,5,0.6,0.35,0.41232
+structure_aware__lexical_fusion,structure_aware(1000/150),Lexical fusion,none,04_ADXL345.pdf,5,0.5,0.5,0.45281
+structure_aware__lexical_fusion,structure_aware(1000/150),Lexical fusion,none,05_NE555.pdf,4,0.25,0.125,0.15773
+structure_aware__lexical_fusion,structure_aware(1000/150),Lexical fusion,none,06_ULN2003A.pdf,5,0.5,0.35,0.36351
+structure_aware__lexical_fusion,structure_aware(1000/150),Lexical fusion,none,07_STM32F103.pdf,5,0.4,0.4,0.4
+structure_aware__lexical_fusion,structure_aware(1000/150),Lexical fusion,none,08_RP2040.pdf,3,0.0,0,0.0
+structure_aware__lexical_fusion,structure_aware(1000/150),Lexical fusion,none,09_ESP32.pdf,4,0.375,0.25,0.25445
+structure_aware__lexical_fusion,structure_aware(1000/150),Lexical fusion,none,10_Siemens_S7_1200.pdf,3,0.66667,0.66667,0.66667
+structure_aware__page_first,structure_aware(1000/150),Page-first,none,01_LM358.pdf,5,1.0,0.9,0.92619
+structure_aware__page_first,structure_aware(1000/150),Page-first,none,02_L293D.pdf,5,0.8,1.0,0.8292
+structure_aware__page_first,structure_aware(1000/150),Page-first,none,03_BMP280.pdf,5,0.4,0.4,0.4
+structure_aware__page_first,structure_aware(1000/150),Page-first,none,04_ADXL345.pdf,5,0.3,0.4,0.32263
+structure_aware__page_first,structure_aware(1000/150),Page-first,none,05_NE555.pdf,4,0.75,0.41667,0.5
+structure_aware__page_first,structure_aware(1000/150),Page-first,none,06_ULN2003A.pdf,5,0.2,0.1,0.12619
+structure_aware__page_first,structure_aware(1000/150),Page-first,none,07_STM32F103.pdf,5,0.2,0.2,0.2
+structure_aware__page_first,structure_aware(1000/150),Page-first,none,08_RP2040.pdf,3,0.0,0,0.0
+structure_aware__page_first,structure_aware(1000/150),Page-first,none,09_ESP32.pdf,4,0.5,0.20833,0.28273
+structure_aware__page_first,structure_aware(1000/150),Page-first,none,10_Siemens_S7_1200.pdf,3,1.0,0.83333,0.87698
+structure_aware__corrective_retrieval,structure_aware(1000/150),Corrective retrieval,none,01_LM358.pdf,5,0.8,0.55,0.61232
+structure_aware__corrective_retrieval,structure_aware(1000/150),Corrective retrieval,none,02_L293D.pdf,5,0.7,0.65,0.6207
+structure_aware__corrective_retrieval,structure_aware(1000/150),Corrective retrieval,none,03_BMP280.pdf,5,0.6,0.34,0.40356
+structure_aware__corrective_retrieval,structure_aware(1000/150),Corrective retrieval,none,04_ADXL345.pdf,5,0.4,0.45,0.37544
+structure_aware__corrective_retrieval,structure_aware(1000/150),Corrective retrieval,none,05_NE555.pdf,4,0.25,0.125,0.15773
+structure_aware__corrective_retrieval,structure_aware(1000/150),Corrective retrieval,none,06_ULN2003A.pdf,5,0.5,0.36667,0.37737
+structure_aware__corrective_retrieval,structure_aware(1000/150),Corrective retrieval,none,07_STM32F103.pdf,5,0.4,0.4,0.4
+structure_aware__corrective_retrieval,structure_aware(1000/150),Corrective retrieval,none,08_RP2040.pdf,3,0.0,0,0.0
+structure_aware__corrective_retrieval,structure_aware(1000/150),Corrective retrieval,none,09_ESP32.pdf,4,0.375,0.33333,0.32664
+structure_aware__corrective_retrieval,structure_aware(1000/150),Corrective retrieval,none,10_Siemens_S7_1200.pdf,3,0.66667,0.66667,0.66667
+structure_aware__mmr,structure_aware(1000/150),MMR,none,01_LM358.pdf,5,1.0,0.58,0.68093
+structure_aware__mmr,structure_aware(1000/150),MMR,none,02_L293D.pdf,5,0.6,0.6,0.56789
+structure_aware__mmr,structure_aware(1000/150),MMR,none,03_BMP280.pdf,5,0.8,0.40667,0.50356
+structure_aware__mmr,structure_aware(1000/150),MMR,none,04_ADXL345.pdf,5,0.4,0.6,0.44526
+structure_aware__mmr,structure_aware(1000/150),MMR,none,05_NE555.pdf,4,0.25,0.08333,0.125
+structure_aware__mmr,structure_aware(1000/150),MMR,none,06_ULN2003A.pdf,5,0.5,0.36667,0.37737
+structure_aware__mmr,structure_aware(1000/150),MMR,none,07_STM32F103.pdf,5,0.4,0.4,0.4
+structure_aware__mmr,structure_aware(1000/150),MMR,none,08_RP2040.pdf,3,0.0,0,0.0
+structure_aware__mmr,structure_aware(1000/150),MMR,none,09_ESP32.pdf,4,0.25,0.08333,0.125
+structure_aware__mmr,structure_aware(1000/150),MMR,none,10_Siemens_S7_1200.pdf,3,0.66667,0.66667,0.66667
+structure_aware__two_stage_rerank,structure_aware(1000/150),Two-stage rerank,none,01_LM358.pdf,5,0.8,0.8,0.8
+structure_aware__two_stage_rerank,structure_aware(1000/150),Two-stage rerank,none,02_L293D.pdf,5,0.7,0.7,0.64526
+structure_aware__two_stage_rerank,structure_aware(1000/150),Two-stage rerank,none,03_BMP280.pdf,5,0.6,0.45,0.48614
+structure_aware__two_stage_rerank,structure_aware(1000/150),Two-stage rerank,none,04_ADXL345.pdf,5,0.4,0.4,0.35474
+structure_aware__two_stage_rerank,structure_aware(1000/150),Two-stage rerank,none,05_NE555.pdf,4,0.5,0.20833,0.28273
+structure_aware__two_stage_rerank,structure_aware(1000/150),Two-stage rerank,none,06_ULN2003A.pdf,5,0.6,0.35,0.41095
+structure_aware__two_stage_rerank,structure_aware(1000/150),Two-stage rerank,none,07_STM32F103.pdf,5,0.4,0.3,0.32619
+structure_aware__two_stage_rerank,structure_aware(1000/150),Two-stage rerank,none,08_RP2040.pdf,3,0.0,0,0.0
+structure_aware__two_stage_rerank,structure_aware(1000/150),Two-stage rerank,none,09_ESP32.pdf,4,0.375,0.25,0.25445
+structure_aware__two_stage_rerank,structure_aware(1000/150),Two-stage rerank,none,10_Siemens_S7_1200.pdf,3,0.66667,0.44444,0.5
+structure_aware__feedback,structure_aware(1000/150),Feedback,none,01_LM358.pdf,5,0.6,0.5,0.52619
+structure_aware__feedback,structure_aware(1000/150),Feedback,none,02_L293D.pdf,5,0.9,0.6,0.66158
+structure_aware__feedback,structure_aware(1000/150),Feedback,none,03_BMP280.pdf,5,0.6,0.34,0.40356
+structure_aware__feedback,structure_aware(1000/150),Feedback,none,04_ADXL345.pdf,5,0.4,0.46667,0.38394
+structure_aware__feedback,structure_aware(1000/150),Feedback,none,05_NE555.pdf,4,0.25,0.125,0.15773
+structure_aware__feedback,structure_aware(1000/150),Feedback,none,06_ULN2003A.pdf,5,0.5,0.6,0.52263
+structure_aware__feedback,structure_aware(1000/150),Feedback,none,07_STM32F103.pdf,5,0.4,0.4,0.4
+structure_aware__feedback,structure_aware(1000/150),Feedback,none,08_RP2040.pdf,3,0.0,0,0.0
+structure_aware__feedback,structure_aware(1000/150),Feedback,none,09_ESP32.pdf,4,0.375,0.33333,0.32664
+structure_aware__feedback,structure_aware(1000/150),Feedback,none,10_Siemens_S7_1200.pdf,3,0.66667,0.66667,0.66667
+structure_aware__decomposition,structure_aware(1000/150),Decomposition,none,01_LM358.pdf,5,0.8,0.7,0.72619
+structure_aware__decomposition,structure_aware(1000/150),Decomposition,none,02_L293D.pdf,5,0.8,0.65,0.65402
+structure_aware__decomposition,structure_aware(1000/150),Decomposition,none,03_BMP280.pdf,5,0.6,0.35,0.41232
+structure_aware__decomposition,structure_aware(1000/150),Decomposition,none,04_ADXL345.pdf,5,0.5,0.6,0.50657
+structure_aware__decomposition,structure_aware(1000/150),Decomposition,none,05_NE555.pdf,4,0.25,0.125,0.15773
+structure_aware__decomposition,structure_aware(1000/150),Decomposition,none,06_ULN2003A.pdf,5,0.6,0.46667,0.5
+structure_aware__decomposition,structure_aware(1000/150),Decomposition,none,07_STM32F103.pdf,5,0.4,0.4,0.4
+structure_aware__decomposition,structure_aware(1000/150),Decomposition,none,08_RP2040.pdf,3,0.0,0,0.0
+structure_aware__decomposition,structure_aware(1000/150),Decomposition,none,09_ESP32.pdf,4,0.375,0.16667,0.20164
+structure_aware__decomposition,structure_aware(1000/150),Decomposition,none,10_Siemens_S7_1200.pdf,3,0.66667,0.41667,0.47689
+structure_aware__graph_walk,structure_aware(1000/150),Graph walk,none,01_LM358.pdf,5,0.8,0.46667,0.55237
+structure_aware__graph_walk,structure_aware(1000/150),Graph walk,none,02_L293D.pdf,5,0.7,0.65,0.6122
+structure_aware__graph_walk,structure_aware(1000/150),Graph walk,none,03_BMP280.pdf,5,0.4,0.3,0.32619
+structure_aware__graph_walk,structure_aware(1000/150),Graph walk,none,04_ADXL345.pdf,5,0.5,0.5,0.44744
+structure_aware__graph_walk,structure_aware(1000/150),Graph walk,none,05_NE555.pdf,4,0.25,0.125,0.15773
+structure_aware__graph_walk,structure_aware(1000/150),Graph walk,none,06_ULN2003A.pdf,5,0.6,0.36667,0.42481
+structure_aware__graph_walk,structure_aware(1000/150),Graph walk,none,07_STM32F103.pdf,5,0.4,0.4,0.4
+structure_aware__graph_walk,structure_aware(1000/150),Graph walk,none,08_RP2040.pdf,3,0.0,0,0.0
+structure_aware__graph_walk,structure_aware(1000/150),Graph walk,none,09_ESP32.pdf,4,0.375,0.33333,0.27829
+structure_aware__graph_walk,structure_aware(1000/150),Graph walk,none,10_Siemens_S7_1200.pdf,3,0.66667,0.66667,0.66667
+structure_aware__adaptive_routing,structure_aware(1000/150),Adaptive routing,none,01_LM358.pdf,5,0.8,0.7,0.72619
+structure_aware__adaptive_routing,structure_aware(1000/150),Adaptive routing,none,02_L293D.pdf,5,0.8,0.55,0.60876
+structure_aware__adaptive_routing,structure_aware(1000/150),Adaptive routing,none,03_BMP280.pdf,5,0.6,0.34,0.40356
+structure_aware__adaptive_routing,structure_aware(1000/150),Adaptive routing,none,04_ADXL345.pdf,5,0.5,0.46667,0.44526
+structure_aware__adaptive_routing,structure_aware(1000/150),Adaptive routing,none,05_NE555.pdf,4,0.25,0.125,0.15773
+structure_aware__adaptive_routing,structure_aware(1000/150),Adaptive routing,none,06_ULN2003A.pdf,5,0.6,0.46667,0.5
+structure_aware__adaptive_routing,structure_aware(1000/150),Adaptive routing,none,07_STM32F103.pdf,5,0.4,0.4,0.4
+structure_aware__adaptive_routing,structure_aware(1000/150),Adaptive routing,none,08_RP2040.pdf,3,0.0,0,0.0
+structure_aware__adaptive_routing,structure_aware(1000/150),Adaptive routing,none,09_ESP32.pdf,4,0.375,0.33333,0.32664
+structure_aware__adaptive_routing,structure_aware(1000/150),Adaptive routing,none,10_Siemens_S7_1200.pdf,3,0.66667,0.41667,0.47689
+structure_aware__bm25_lexical_rerank,structure_aware(1000/150),BM25 + Lexical rerank,none,01_LM358.pdf,5,0.6,0.5,0.52619
+structure_aware__bm25_lexical_rerank,structure_aware(1000/150),BM25 + Lexical rerank,none,02_L293D.pdf,5,0.7,0.6,0.5915
+structure_aware__bm25_lexical_rerank,structure_aware(1000/150),BM25 + Lexical rerank,none,03_BMP280.pdf,5,0.4,0.26667,0.3
+structure_aware__bm25_lexical_rerank,structure_aware(1000/150),BM25 + Lexical rerank,none,04_ADXL345.pdf,5,0.4,0.6,0.44526
+structure_aware__bm25_lexical_rerank,structure_aware(1000/150),BM25 + Lexical rerank,none,05_NE555.pdf,4,0.25,0.125,0.15773
+structure_aware__bm25_lexical_rerank,structure_aware(1000/150),BM25 + Lexical rerank,none,06_ULN2003A.pdf,5,0.5,0.36667,0.37737
+structure_aware__bm25_lexical_rerank,structure_aware(1000/150),BM25 + Lexical rerank,none,07_STM32F103.pdf,5,0.4,0.4,0.4
+structure_aware__bm25_lexical_rerank,structure_aware(1000/150),BM25 + Lexical rerank,none,08_RP2040.pdf,3,0.0,0,0.0
+structure_aware__bm25_lexical_rerank,structure_aware(1000/150),BM25 + Lexical rerank,none,09_ESP32.pdf,4,0.25,0.08333,0.125
+structure_aware__bm25_lexical_rerank,structure_aware(1000/150),BM25 + Lexical rerank,none,10_Siemens_S7_1200.pdf,3,0.66667,0.66667,0.66667
+structure_aware__library_graph_entities,structure_aware(1000/150),Library · Graph Entities,none,01_LM358.pdf,5,0.0,0,0.0
+structure_aware__library_graph_entities,structure_aware(1000/150),Library · Graph Entities,none,02_L293D.pdf,5,0.0,0,0.0
+structure_aware__library_graph_entities,structure_aware(1000/150),Library · Graph Entities,none,03_BMP280.pdf,5,0.0,0,0.0
+structure_aware__library_graph_entities,structure_aware(1000/150),Library · Graph Entities,none,04_ADXL345.pdf,5,0.0,0,0.0
+structure_aware__library_graph_entities,structure_aware(1000/150),Library · Graph Entities,none,05_NE555.pdf,4,0.0,0,0.0
+structure_aware__library_graph_entities,structure_aware(1000/150),Library · Graph Entities,none,06_ULN2003A.pdf,5,0.0,0,0.0
+structure_aware__library_graph_entities,structure_aware(1000/150),Library · Graph Entities,none,07_STM32F103.pdf,5,0.2,0.06667,0.1
+structure_aware__library_graph_entities,structure_aware(1000/150),Library · Graph Entities,none,08_RP2040.pdf,3,0.0,0,0.0
+structure_aware__library_graph_entities,structure_aware(1000/150),Library · Graph Entities,none,09_ESP32.pdf,4,0.25,0.25,0.25
+structure_aware__library_graph_entities,structure_aware(1000/150),Library · Graph Entities,none,10_Siemens_S7_1200.pdf,3,0.66667,0.66667,0.66667
+sentence__bm25,sentence(1000/150),BM25,none,01_LM358.pdf,5,0.6,0.5,0.52619
+sentence__bm25,sentence(1000/150),BM25,none,02_L293D.pdf,5,0.9,0.7,0.70684
+sentence__bm25,sentence(1000/150),BM25,none,03_BMP280.pdf,5,0.8,0.39,0.48969
+sentence__bm25,sentence(1000/150),BM25,none,04_ADXL345.pdf,5,0.4,0.6,0.44526
+sentence__bm25,sentence(1000/150),BM25,none,05_NE555.pdf,4,0.25,0.125,0.15773
+sentence__bm25,sentence(1000/150),BM25,none,06_ULN2003A.pdf,5,0.5,0.36667,0.37737
+sentence__bm25,sentence(1000/150),BM25,none,07_STM32F103.pdf,5,0.4,0.4,0.4
+sentence__bm25,sentence(1000/150),BM25,none,08_RP2040.pdf,3,0.0,0,0.0
+sentence__bm25,sentence(1000/150),BM25,none,09_ESP32.pdf,4,0.375,0.16667,0.20164
+sentence__bm25,sentence(1000/150),BM25,none,10_Siemens_S7_1200.pdf,3,0.66667,0.66667,0.66667
+sentence__tf_idf,sentence(1000/150),TF-IDF,none,01_LM358.pdf,5,0.8,0.7,0.72619
+sentence__tf_idf,sentence(1000/150),TF-IDF,none,02_L293D.pdf,5,0.8,0.66667,0.67664
+sentence__tf_idf,sentence(1000/150),TF-IDF,none,03_BMP280.pdf,5,0.4,0.3,0.32619
+sentence__tf_idf,sentence(1000/150),TF-IDF,none,04_ADXL345.pdf,5,0.5,0.43333,0.4
+sentence__tf_idf,sentence(1000/150),TF-IDF,none,05_NE555.pdf,4,0.75,0.33333,0.44046
+sentence__tf_idf,sentence(1000/150),TF-IDF,none,06_ULN2003A.pdf,5,0.5,0.25,0.28969
+sentence__tf_idf,sentence(1000/150),TF-IDF,none,07_STM32F103.pdf,5,0.4,0.3,0.32619
+sentence__tf_idf,sentence(1000/150),TF-IDF,none,08_RP2040.pdf,3,0.0,0,0.0
+sentence__tf_idf,sentence(1000/150),TF-IDF,none,09_ESP32.pdf,4,0.125,0.0625,0.06602
+sentence__tf_idf,sentence(1000/150),TF-IDF,none,10_Siemens_S7_1200.pdf,3,0.66667,0.44444,0.5
+sentence__lexical_fusion,sentence(1000/150),Lexical fusion,none,01_LM358.pdf,5,0.8,0.8,0.8
+sentence__lexical_fusion,sentence(1000/150),Lexical fusion,none,02_L293D.pdf,5,0.8,0.7,0.69807
+sentence__lexical_fusion,sentence(1000/150),Lexical fusion,none,03_BMP280.pdf,5,0.6,0.35,0.41232
+sentence__lexical_fusion,sentence(1000/150),Lexical fusion,none,04_ADXL345.pdf,5,0.5,0.5,0.45281
+sentence__lexical_fusion,sentence(1000/150),Lexical fusion,none,05_NE555.pdf,4,0.25,0.125,0.15773
+sentence__lexical_fusion,sentence(1000/150),Lexical fusion,none,06_ULN2003A.pdf,5,0.5,0.35,0.36351
+sentence__lexical_fusion,sentence(1000/150),Lexical fusion,none,07_STM32F103.pdf,5,0.4,0.4,0.4
+sentence__lexical_fusion,sentence(1000/150),Lexical fusion,none,08_RP2040.pdf,3,0.0,0,0.0
+sentence__lexical_fusion,sentence(1000/150),Lexical fusion,none,09_ESP32.pdf,4,0.375,0.25,0.25445
+sentence__lexical_fusion,sentence(1000/150),Lexical fusion,none,10_Siemens_S7_1200.pdf,3,0.66667,0.66667,0.66667
+sentence__page_first,sentence(1000/150),Page-first,none,01_LM358.pdf,5,1.0,0.86667,0.9
+sentence__page_first,sentence(1000/150),Page-first,none,02_L293D.pdf,5,0.8,1.0,0.8292
+sentence__page_first,sentence(1000/150),Page-first,none,03_BMP280.pdf,5,0.4,0.4,0.4
+sentence__page_first,sentence(1000/150),Page-first,none,04_ADXL345.pdf,5,0.3,0.4,0.32263
+sentence__page_first,sentence(1000/150),Page-first,none,05_NE555.pdf,4,0.75,0.41667,0.5
+sentence__page_first,sentence(1000/150),Page-first,none,06_ULN2003A.pdf,5,0.2,0.1,0.12619
+sentence__page_first,sentence(1000/150),Page-first,none,07_STM32F103.pdf,5,0.2,0.2,0.2
+sentence__page_first,sentence(1000/150),Page-first,none,08_RP2040.pdf,3,0.0,0,0.0
+sentence__page_first,sentence(1000/150),Page-first,none,09_ESP32.pdf,4,0.5,0.20833,0.28273
+sentence__page_first,sentence(1000/150),Page-first,none,10_Siemens_S7_1200.pdf,3,1.0,0.83333,0.87698
+sentence__corrective_retrieval,sentence(1000/150),Corrective retrieval,none,01_LM358.pdf,5,0.8,0.55,0.61232
+sentence__corrective_retrieval,sentence(1000/150),Corrective retrieval,none,02_L293D.pdf,5,0.7,0.65,0.6207
+sentence__corrective_retrieval,sentence(1000/150),Corrective retrieval,none,03_BMP280.pdf,5,0.8,0.38,0.48093
+sentence__corrective_retrieval,sentence(1000/150),Corrective retrieval,none,04_ADXL345.pdf,5,0.4,0.45,0.37544
+sentence__corrective_retrieval,sentence(1000/150),Corrective retrieval,none,05_NE555.pdf,4,0.25,0.125,0.15773
+sentence__corrective_retrieval,sentence(1000/150),Corrective retrieval,none,06_ULN2003A.pdf,5,0.5,0.36667,0.37737
+sentence__corrective_retrieval,sentence(1000/150),Corrective retrieval,none,07_STM32F103.pdf,5,0.4,0.4,0.4
+sentence__corrective_retrieval,sentence(1000/150),Corrective retrieval,none,08_RP2040.pdf,3,0.0,0,0.0
+sentence__corrective_retrieval,sentence(1000/150),Corrective retrieval,none,09_ESP32.pdf,4,0.375,0.33333,0.32664
+sentence__corrective_retrieval,sentence(1000/150),Corrective retrieval,none,10_Siemens_S7_1200.pdf,3,0.66667,0.66667,0.66667
+sliding_window__bm25,sliding_window(1000/400),BM25,none,01_LM358.pdf,5,0.6,0.5,0.52619
+sliding_window__bm25,sliding_window(1000/400),BM25,none,02_L293D.pdf,5,0.9,0.7,0.70684
+sliding_window__bm25,sliding_window(1000/400),BM25,none,03_BMP280.pdf,5,0.8,0.49,0.56351
+sliding_window__bm25,sliding_window(1000/400),BM25,none,04_ADXL345.pdf,5,0.4,0.46667,0.38394
+sliding_window__bm25,sliding_window(1000/400),BM25,none,05_NE555.pdf,4,0.25,0.125,0.15773
+sliding_window__bm25,sliding_window(1000/400),BM25,none,06_ULN2003A.pdf,5,0.5,0.36667,0.37737
+sliding_window__bm25,sliding_window(1000/400),BM25,none,07_STM32F103.pdf,5,0.4,0.4,0.4
+sliding_window__bm25,sliding_window(1000/400),BM25,none,08_RP2040.pdf,3,0.0,0,0.0
+sliding_window__bm25,sliding_window(1000/400),BM25,none,09_ESP32.pdf,4,0.375,0.16667,0.20164
+sliding_window__bm25,sliding_window(1000/400),BM25,none,10_Siemens_S7_1200.pdf,3,0.66667,0.66667,0.66667
+sliding_window__tf_idf,sliding_window(1000/400),TF-IDF,none,01_LM358.pdf,5,0.8,0.7,0.72619
+sliding_window__tf_idf,sliding_window(1000/400),TF-IDF,none,02_L293D.pdf,5,0.7,0.66667,0.6292
+sliding_window__tf_idf,sliding_window(1000/400),TF-IDF,none,03_BMP280.pdf,5,0.4,0.3,0.32619
+sliding_window__tf_idf,sliding_window(1000/400),TF-IDF,none,04_ADXL345.pdf,5,0.5,0.43333,0.4
+sliding_window__tf_idf,sliding_window(1000/400),TF-IDF,none,05_NE555.pdf,4,0.75,0.375,0.4732
+sliding_window__tf_idf,sliding_window(1000/400),TF-IDF,none,06_ULN2003A.pdf,5,0.5,0.25,0.28969
+sliding_window__tf_idf,sliding_window(1000/400),TF-IDF,none,07_STM32F103.pdf,5,0.4,0.3,0.32619
+sliding_window__tf_idf,sliding_window(1000/400),TF-IDF,none,08_RP2040.pdf,3,0.0,0,0.0
+sliding_window__tf_idf,sliding_window(1000/400),TF-IDF,none,09_ESP32.pdf,4,0.125,0.0625,0.06602
+sliding_window__tf_idf,sliding_window(1000/400),TF-IDF,none,10_Siemens_S7_1200.pdf,3,0.66667,0.44444,0.5
+sliding_window__lexical_fusion,sliding_window(1000/400),Lexical fusion,none,01_LM358.pdf,5,0.8,0.8,0.8
+sliding_window__lexical_fusion,sliding_window(1000/400),Lexical fusion,none,02_L293D.pdf,5,0.8,0.7,0.68957
+sliding_window__lexical_fusion,sliding_window(1000/400),Lexical fusion,none,03_BMP280.pdf,5,0.6,0.45,0.48614
+sliding_window__lexical_fusion,sliding_window(1000/400),Lexical fusion,none,04_ADXL345.pdf,5,0.4,0.35,0.33018
+sliding_window__lexical_fusion,sliding_window(1000/400),Lexical fusion,none,05_NE555.pdf,4,0.25,0.125,0.15773
+sliding_window__lexical_fusion,sliding_window(1000/400),Lexical fusion,none,06_ULN2003A.pdf,5,0.5,0.36667,0.37737
+sliding_window__lexical_fusion,sliding_window(1000/400),Lexical fusion,none,07_STM32F103.pdf,5,0.4,0.4,0.4
+sliding_window__lexical_fusion,sliding_window(1000/400),Lexical fusion,none,08_RP2040.pdf,3,0.0,0,0.0
+sliding_window__lexical_fusion,sliding_window(1000/400),Lexical fusion,none,09_ESP32.pdf,4,0.375,0.25,0.25445
+sliding_window__lexical_fusion,sliding_window(1000/400),Lexical fusion,none,10_Siemens_S7_1200.pdf,3,0.66667,0.66667,0.66667
+sliding_window__page_first,sliding_window(1000/400),Page-first,none,01_LM358.pdf,5,1.0,0.86667,0.9
+sliding_window__page_first,sliding_window(1000/400),Page-first,none,02_L293D.pdf,5,0.8,1.0,0.8292
+sliding_window__page_first,sliding_window(1000/400),Page-first,none,03_BMP280.pdf,5,0.6,0.6,0.6
+sliding_window__page_first,sliding_window(1000/400),Page-first,none,04_ADXL345.pdf,5,0.3,0.26667,0.26131
+sliding_window__page_first,sliding_window(1000/400),Page-first,none,05_NE555.pdf,4,0.5,0.33333,0.375
+sliding_window__page_first,sliding_window(1000/400),Page-first,none,06_ULN2003A.pdf,5,0.2,0.1,0.12619
+sliding_window__page_first,sliding_window(1000/400),Page-first,none,07_STM32F103.pdf,5,0.2,0.2,0.2
+sliding_window__page_first,sliding_window(1000/400),Page-first,none,08_RP2040.pdf,3,0.0,0,0.0
+sliding_window__page_first,sliding_window(1000/400),Page-first,none,09_ESP32.pdf,4,0.5,0.20833,0.28273
+sliding_window__page_first,sliding_window(1000/400),Page-first,none,10_Siemens_S7_1200.pdf,3,1.0,0.77778,0.83333
+sliding_window__corrective_retrieval,sliding_window(1000/400),Corrective retrieval,none,01_LM358.pdf,5,0.8,0.55,0.61232
+sliding_window__corrective_retrieval,sliding_window(1000/400),Corrective retrieval,none,02_L293D.pdf,5,0.7,0.65,0.6207
+sliding_window__corrective_retrieval,sliding_window(1000/400),Corrective retrieval,none,03_BMP280.pdf,5,0.8,0.38,0.48093
+sliding_window__corrective_retrieval,sliding_window(1000/400),Corrective retrieval,none,04_ADXL345.pdf,5,0.4,0.45,0.37544
+sliding_window__corrective_retrieval,sliding_window(1000/400),Corrective retrieval,none,05_NE555.pdf,4,0.25,0.125,0.15773
+sliding_window__corrective_retrieval,sliding_window(1000/400),Corrective retrieval,none,06_ULN2003A.pdf,5,0.5,0.36667,0.37737
+sliding_window__corrective_retrieval,sliding_window(1000/400),Corrective retrieval,none,07_STM32F103.pdf,5,0.4,0.4,0.4
+sliding_window__corrective_retrieval,sliding_window(1000/400),Corrective retrieval,none,08_RP2040.pdf,3,0.0,0,0.0
+sliding_window__corrective_retrieval,sliding_window(1000/400),Corrective retrieval,none,09_ESP32.pdf,4,0.375,0.33333,0.32664
+sliding_window__corrective_retrieval,sliding_window(1000/400),Corrective retrieval,none,10_Siemens_S7_1200.pdf,3,0.66667,0.66667,0.66667
+parent_child__bm25,"parent_child(1000/150,p=3000)",BM25,none,01_LM358.pdf,5,0.8,0.55,0.61232
+parent_child__bm25,"parent_child(1000/150,p=3000)",BM25,none,02_L293D.pdf,5,0.9,0.7,0.70684
+parent_child__bm25,"parent_child(1000/150,p=3000)",BM25,none,03_BMP280.pdf,5,0.8,0.39,0.48969
+parent_child__bm25,"parent_child(1000/150,p=3000)",BM25,none,04_ADXL345.pdf,5,0.5,0.6,0.4927
+parent_child__bm25,"parent_child(1000/150,p=3000)",BM25,none,05_NE555.pdf,4,0.25,0.125,0.15773
+parent_child__bm25,"parent_child(1000/150,p=3000)",BM25,none,06_ULN2003A.pdf,5,0.5,0.36667,0.37737
+parent_child__bm25,"parent_child(1000/150,p=3000)",BM25,none,07_STM32F103.pdf,5,0.4,0.4,0.4
+parent_child__bm25,"parent_child(1000/150,p=3000)",BM25,none,08_RP2040.pdf,3,0.0,0,0.0
+parent_child__bm25,"parent_child(1000/150,p=3000)",BM25,none,09_ESP32.pdf,4,0.375,0.16667,0.20164
+parent_child__bm25,"parent_child(1000/150,p=3000)",BM25,none,10_Siemens_S7_1200.pdf,3,0.66667,0.66667,0.66667
+parent_child__tf_idf,"parent_child(1000/150,p=3000)",TF-IDF,none,01_LM358.pdf,5,0.8,0.7,0.72619
+parent_child__tf_idf,"parent_child(1000/150,p=3000)",TF-IDF,none,02_L293D.pdf,5,0.8,0.66667,0.67664
+parent_child__tf_idf,"parent_child(1000/150,p=3000)",TF-IDF,none,03_BMP280.pdf,5,0.4,0.3,0.32619
+parent_child__tf_idf,"parent_child(1000/150,p=3000)",TF-IDF,none,04_ADXL345.pdf,5,0.5,0.43333,0.4
+parent_child__tf_idf,"parent_child(1000/150,p=3000)",TF-IDF,none,05_NE555.pdf,4,0.75,0.375,0.4732
+parent_child__tf_idf,"parent_child(1000/150,p=3000)",TF-IDF,none,06_ULN2003A.pdf,5,0.5,0.21667,0.27364
+parent_child__tf_idf,"parent_child(1000/150,p=3000)",TF-IDF,none,07_STM32F103.pdf,5,0.4,0.3,0.32619
+parent_child__tf_idf,"parent_child(1000/150,p=3000)",TF-IDF,none,08_RP2040.pdf,3,0.0,0,0.0
+parent_child__tf_idf,"parent_child(1000/150,p=3000)",TF-IDF,none,09_ESP32.pdf,4,0.125,0.0625,0.06602
+parent_child__tf_idf,"parent_child(1000/150,p=3000)",TF-IDF,none,10_Siemens_S7_1200.pdf,3,0.66667,0.44444,0.5
+parent_child__lexical_fusion,"parent_child(1000/150,p=3000)",Lexical fusion,none,01_LM358.pdf,5,0.8,0.8,0.8
+parent_child__lexical_fusion,"parent_child(1000/150,p=3000)",Lexical fusion,none,02_L293D.pdf,5,0.8,0.7,0.69807
+parent_child__lexical_fusion,"parent_child(1000/150,p=3000)",Lexical fusion,none,03_BMP280.pdf,5,0.6,0.46667,0.5
+parent_child__lexical_fusion,"parent_child(1000/150,p=3000)",Lexical fusion,none,04_ADXL345.pdf,5,0.5,0.5,0.45281
+parent_child__lexical_fusion,"parent_child(1000/150,p=3000)",Lexical fusion,none,05_NE555.pdf,4,0.25,0.125,0.15773
+parent_child__lexical_fusion,"parent_child(1000/150,p=3000)",Lexical fusion,none,06_ULN2003A.pdf,5,0.5,0.31667,0.34745
+parent_child__lexical_fusion,"parent_child(1000/150,p=3000)",Lexical fusion,none,07_STM32F103.pdf,5,0.4,0.4,0.4
+parent_child__lexical_fusion,"parent_child(1000/150,p=3000)",Lexical fusion,none,08_RP2040.pdf,3,0.0,0,0.0
+parent_child__lexical_fusion,"parent_child(1000/150,p=3000)",Lexical fusion,none,09_ESP32.pdf,4,0.375,0.16667,0.20164
+parent_child__lexical_fusion,"parent_child(1000/150,p=3000)",Lexical fusion,none,10_Siemens_S7_1200.pdf,3,0.66667,0.66667,0.66667
+parent_child__page_first,"parent_child(1000/150,p=3000)",Page-first,none,01_LM358.pdf,5,1.0,0.86667,0.9
+parent_child__page_first,"parent_child(1000/150,p=3000)",Page-first,none,02_L293D.pdf,5,0.8,1.0,0.8292
+parent_child__page_first,"parent_child(1000/150,p=3000)",Page-first,none,03_BMP280.pdf,5,0.4,0.4,0.4
+parent_child__page_first,"parent_child(1000/150,p=3000)",Page-first,none,04_ADXL345.pdf,5,0.3,0.4,0.32263
+parent_child__page_first,"parent_child(1000/150,p=3000)",Page-first,none,05_NE555.pdf,4,0.5,0.16667,0.25
+parent_child__page_first,"parent_child(1000/150,p=3000)",Page-first,none,06_ULN2003A.pdf,5,0.2,0.1,0.12619
+parent_child__page_first,"parent_child(1000/150,p=3000)",Page-first,none,07_STM32F103.pdf,5,0.2,0.2,0.2
+parent_child__page_first,"parent_child(1000/150,p=3000)",Page-first,none,08_RP2040.pdf,3,0.0,0,0.0
+parent_child__page_first,"parent_child(1000/150,p=3000)",Page-first,none,09_ESP32.pdf,4,0.5,0.20833,0.28273
+parent_child__page_first,"parent_child(1000/150,p=3000)",Page-first,none,10_Siemens_S7_1200.pdf,3,1.0,0.83333,0.87698
+parent_child__corrective_retrieval,"parent_child(1000/150,p=3000)",Corrective retrieval,none,01_LM358.pdf,5,0.8,0.55,0.61232
+parent_child__corrective_retrieval,"parent_child(1000/150,p=3000)",Corrective retrieval,none,02_L293D.pdf,5,0.7,0.65,0.6207
+parent_child__corrective_retrieval,"parent_child(1000/150,p=3000)",Corrective retrieval,none,03_BMP280.pdf,5,0.8,0.38,0.48093
+parent_child__corrective_retrieval,"parent_child(1000/150,p=3000)",Corrective retrieval,none,04_ADXL345.pdf,5,0.4,0.6,0.44526
+parent_child__corrective_retrieval,"parent_child(1000/150,p=3000)",Corrective retrieval,none,05_NE555.pdf,4,0.25,0.125,0.15773
+parent_child__corrective_retrieval,"parent_child(1000/150,p=3000)",Corrective retrieval,none,06_ULN2003A.pdf,5,0.5,0.36667,0.37737
+parent_child__corrective_retrieval,"parent_child(1000/150,p=3000)",Corrective retrieval,none,07_STM32F103.pdf,5,0.4,0.4,0.4
+parent_child__corrective_retrieval,"parent_child(1000/150,p=3000)",Corrective retrieval,none,08_RP2040.pdf,3,0.0,0,0.0
+parent_child__corrective_retrieval,"parent_child(1000/150,p=3000)",Corrective retrieval,none,09_ESP32.pdf,4,0.375,0.33333,0.32664
+parent_child__corrective_retrieval,"parent_child(1000/150,p=3000)",Corrective retrieval,none,10_Siemens_S7_1200.pdf,3,0.66667,0.66667,0.66667
+sentence_window__bm25,sentence_window(w=2),BM25,none,01_LM358.pdf,5,0.6,0.33333,0.4
+sentence_window__bm25,sentence_window(w=2),BM25,none,02_L293D.pdf,5,0.9,0.66667,0.68775
+sentence_window__bm25,sentence_window(w=2),BM25,none,03_BMP280.pdf,5,0.4,0.4,0.4
+sentence_window__bm25,sentence_window(w=2),BM25,none,04_ADXL345.pdf,5,0.6,0.30667,0.36113
+sentence_window__bm25,sentence_window(w=2),BM25,none,05_NE555.pdf,4,0.25,0.125,0.15773
+sentence_window__bm25,sentence_window(w=2),BM25,none,06_ULN2003A.pdf,5,0.1,0.1,0.07737
+sentence_window__bm25,sentence_window(w=2),BM25,none,07_STM32F103.pdf,5,0.5,0.35,0.379
+sentence_window__bm25,sentence_window(w=2),BM25,none,08_RP2040.pdf,3,0.0,0,0.0
+sentence_window__bm25,sentence_window(w=2),BM25,none,09_ESP32.pdf,4,0.125,0.25,0.15329
+sentence_window__bm25,sentence_window(w=2),BM25,none,10_Siemens_S7_1200.pdf,3,0.33333,0.33333,0.33333
+sentence_window__tf_idf,sentence_window(w=2),TF-IDF,none,01_LM358.pdf,5,0.8,0.56667,0.62619
+sentence_window__tf_idf,sentence_window(w=2),TF-IDF,none,02_L293D.pdf,5,0.6,0.54,0.50025
+sentence_window__tf_idf,sentence_window(w=2),TF-IDF,none,03_BMP280.pdf,5,0.8,0.41667,0.51232
+sentence_window__tf_idf,sentence_window(w=2),TF-IDF,none,04_ADXL345.pdf,5,1.0,0.66667,0.74057
+sentence_window__tf_idf,sentence_window(w=2),TF-IDF,none,05_NE555.pdf,4,0.25,0.125,0.15773
+sentence_window__tf_idf,sentence_window(w=2),TF-IDF,none,06_ULN2003A.pdf,5,0.1,0.06667,0.06131
+sentence_window__tf_idf,sentence_window(w=2),TF-IDF,none,07_STM32F103.pdf,5,0.5,0.35,0.379
+sentence_window__tf_idf,sentence_window(w=2),TF-IDF,none,08_RP2040.pdf,3,0.0,0,0.0
+sentence_window__tf_idf,sentence_window(w=2),TF-IDF,none,09_ESP32.pdf,4,0.375,0.33333,0.27829
+sentence_window__tf_idf,sentence_window(w=2),TF-IDF,none,10_Siemens_S7_1200.pdf,3,0.33333,0.33333,0.33333
+sentence_window__lexical_fusion,sentence_window(w=2),Lexical fusion,none,01_LM358.pdf,5,0.6,0.6,0.6
+sentence_window__lexical_fusion,sentence_window(w=2),Lexical fusion,none,02_L293D.pdf,5,0.9,0.63333,0.66157
+sentence_window__lexical_fusion,sentence_window(w=2),Lexical fusion,none,03_BMP280.pdf,5,0.8,0.50667,0.57737
+sentence_window__lexical_fusion,sentence_window(w=2),Lexical fusion,none,04_ADXL345.pdf,5,0.8,0.56667,0.61438
+sentence_window__lexical_fusion,sentence_window(w=2),Lexical fusion,none,05_NE555.pdf,4,0.25,0.125,0.15773
+sentence_window__lexical_fusion,sentence_window(w=2),Lexical fusion,none,06_ULN2003A.pdf,5,0.1,0.1,0.07737
+sentence_window__lexical_fusion,sentence_window(w=2),Lexical fusion,none,07_STM32F103.pdf,5,0.5,0.35,0.379
+sentence_window__lexical_fusion,sentence_window(w=2),Lexical fusion,none,08_RP2040.pdf,3,0.0,0,0.0
+sentence_window__lexical_fusion,sentence_window(w=2),Lexical fusion,none,09_ESP32.pdf,4,0.125,0.25,0.15329
+sentence_window__lexical_fusion,sentence_window(w=2),Lexical fusion,none,10_Siemens_S7_1200.pdf,3,0.33333,0.33333,0.33333
+sentence_window__page_first,sentence_window(w=2),Page-first,none,01_LM358.pdf,5,0.8,0.7,0.72619
+sentence_window__page_first,sentence_window(w=2),Page-first,none,02_L293D.pdf,5,0.7,0.7,0.66131
+sentence_window__page_first,sentence_window(w=2),Page-first,none,03_BMP280.pdf,5,0.4,0.4,0.4
+sentence_window__page_first,sentence_window(w=2),Page-first,none,04_ADXL345.pdf,5,0.3,0.4,0.32263
+sentence_window__page_first,sentence_window(w=2),Page-first,none,05_NE555.pdf,4,0.5,0.375,0.40773
+sentence_window__page_first,sentence_window(w=2),Page-first,none,06_ULN2003A.pdf,5,0.2,0.06667,0.1
+sentence_window__page_first,sentence_window(w=2),Page-first,none,07_STM32F103.pdf,5,0.2,0.2,0.2
+sentence_window__page_first,sentence_window(w=2),Page-first,none,08_RP2040.pdf,3,0.0,0,0.0
+sentence_window__page_first,sentence_window(w=2),Page-first,none,09_ESP32.pdf,4,0.5,0.25,0.31546
+sentence_window__page_first,sentence_window(w=2),Page-first,none,10_Siemens_S7_1200.pdf,3,1.0,0.83333,0.87698
+sentence_window__corrective_retrieval,sentence_window(w=2),Corrective retrieval,none,01_LM358.pdf,5,0.6,0.33333,0.4
+sentence_window__corrective_retrieval,sentence_window(w=2),Corrective retrieval,none,02_L293D.pdf,5,0.9,0.66667,0.68775
+sentence_window__corrective_retrieval,sentence_window(w=2),Corrective retrieval,none,03_BMP280.pdf,5,0.8,0.50667,0.57737
+sentence_window__corrective_retrieval,sentence_window(w=2),Corrective retrieval,none,04_ADXL345.pdf,5,0.7,0.33333,0.39313
+sentence_window__corrective_retrieval,sentence_window(w=2),Corrective retrieval,none,05_NE555.pdf,4,0.25,0.125,0.15773
+sentence_window__corrective_retrieval,sentence_window(w=2),Corrective retrieval,none,06_ULN2003A.pdf,5,0.3,0.25,0.20876
+sentence_window__corrective_retrieval,sentence_window(w=2),Corrective retrieval,none,07_STM32F103.pdf,5,0.5,0.31667,0.35281
+sentence_window__corrective_retrieval,sentence_window(w=2),Corrective retrieval,none,08_RP2040.pdf,3,0.0,0,0.0
+sentence_window__corrective_retrieval,sentence_window(w=2),Corrective retrieval,none,09_ESP32.pdf,4,0.125,0.08333,0.07664
+sentence_window__corrective_retrieval,sentence_window(w=2),Corrective retrieval,none,10_Siemens_S7_1200.pdf,3,0.33333,0.33333,0.33333

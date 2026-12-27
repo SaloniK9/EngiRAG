@@ -1,0 +1,355 @@
+config_id,chunk_label,retrieval,embedding,category,n_scored,recall_at_5,mrr,ndcg_at_5
+fixed__bm25,fixed(1000/150),BM25,none,basic_factual,10,0.55,0.40333,0.42737
+fixed__bm25,fixed(1000/150),BM25,none,numerical_unit,10,0.4,0.35,0.35507
+fixed__bm25,fixed(1000/150),BM25,none,table_based,8,0.75,0.47917,0.54517
+fixed__bm25,fixed(1000/150),BM25,none,multi_section,8,0.5625,0.34375,0.37207
+fixed__bm25,fixed(1000/150),BM25,none,comparison,8,0.3125,0.375,0.31661
+fixed__bm25,fixed(1000/150),BM25,none,unanswerable,0,,,
+fixed__tf_idf,fixed(1000/150),TF-IDF,none,basic_factual,10,0.55,0.38333,0.41947
+fixed__tf_idf,fixed(1000/150),TF-IDF,none,numerical_unit,10,0.4,0.31667,0.31934
+fixed__tf_idf,fixed(1000/150),TF-IDF,none,table_based,8,0.5,0.3125,0.3616
+fixed__tf_idf,fixed(1000/150),TF-IDF,none,multi_section,8,0.625,0.41667,0.43191
+fixed__tf_idf,fixed(1000/150),TF-IDF,none,comparison,8,0.4375,0.35417,0.35715
+fixed__tf_idf,fixed(1000/150),TF-IDF,none,unanswerable,0,,,
+fixed__lexical_fusion,fixed(1000/150),Lexical fusion,none,basic_factual,10,0.45,0.375,0.38175
+fixed__lexical_fusion,fixed(1000/150),Lexical fusion,none,numerical_unit,10,0.4,0.4,0.39197
+fixed__lexical_fusion,fixed(1000/150),Lexical fusion,none,table_based,8,0.625,0.46875,0.5077
+fixed__lexical_fusion,fixed(1000/150),Lexical fusion,none,multi_section,8,0.625,0.46875,0.47375
+fixed__lexical_fusion,fixed(1000/150),Lexical fusion,none,comparison,8,0.4375,0.4375,0.41332
+fixed__lexical_fusion,fixed(1000/150),Lexical fusion,none,unanswerable,0,,,
+fixed__page_first,fixed(1000/150),Page-first,none,basic_factual,10,0.5,0.31667,0.36309
+fixed__page_first,fixed(1000/150),Page-first,none,numerical_unit,10,0.4,0.4,0.39197
+fixed__page_first,fixed(1000/150),Page-first,none,table_based,8,0.875,0.72917,0.76637
+fixed__page_first,fixed(1000/150),Page-first,none,multi_section,8,0.375,0.4375,0.375
+fixed__page_first,fixed(1000/150),Page-first,none,comparison,8,0.4375,0.35417,0.34301
+fixed__page_first,fixed(1000/150),Page-first,none,unanswerable,0,,,
+fixed__corrective_retrieval,fixed(1000/150),Corrective retrieval,none,basic_factual,10,0.55,0.38667,0.41934
+fixed__corrective_retrieval,fixed(1000/150),Corrective retrieval,none,numerical_unit,10,0.4,0.35,0.35507
+fixed__corrective_retrieval,fixed(1000/150),Corrective retrieval,none,table_based,8,0.625,0.525,0.54836
+fixed__corrective_retrieval,fixed(1000/150),Corrective retrieval,none,multi_section,8,0.625,0.34792,0.40703
+fixed__corrective_retrieval,fixed(1000/150),Corrective retrieval,none,comparison,8,0.4375,0.3125,0.32681
+fixed__corrective_retrieval,fixed(1000/150),Corrective retrieval,none,unanswerable,0,,,
+fixed__mmr,fixed(1000/150),MMR,none,basic_factual,10,0.5,0.35333,0.38869
+fixed__mmr,fixed(1000/150),MMR,none,numerical_unit,10,0.4,0.35,0.35507
+fixed__mmr,fixed(1000/150),MMR,none,table_based,8,0.875,0.50833,0.59671
+fixed__mmr,fixed(1000/150),MMR,none,multi_section,8,0.5625,0.3375,0.36872
+fixed__mmr,fixed(1000/150),MMR,none,comparison,8,0.4375,0.40625,0.37044
+fixed__mmr,fixed(1000/150),MMR,none,unanswerable,0,,,
+fixed__two_stage_rerank,fixed(1000/150),Two-stage rerank,none,basic_factual,10,0.45,0.37,0.37737
+fixed__two_stage_rerank,fixed(1000/150),Two-stage rerank,none,numerical_unit,10,0.35,0.28333,0.28869
+fixed__two_stage_rerank,fixed(1000/150),Two-stage rerank,none,table_based,8,0.75,0.46875,0.54043
+fixed__two_stage_rerank,fixed(1000/150),Two-stage rerank,none,multi_section,8,0.5625,0.41667,0.42969
+fixed__two_stage_rerank,fixed(1000/150),Two-stage rerank,none,comparison,8,0.4375,0.4375,0.41332
+fixed__two_stage_rerank,fixed(1000/150),Two-stage rerank,none,unanswerable,0,,,
+fixed__feedback,fixed(1000/150),Feedback,none,basic_factual,10,0.55,0.45333,0.46934
+fixed__feedback,fixed(1000/150),Feedback,none,numerical_unit,10,0.4,0.35,0.36934
+fixed__feedback,fixed(1000/150),Feedback,none,table_based,8,0.75,0.55625,0.60219
+fixed__feedback,fixed(1000/150),Feedback,none,multi_section,8,0.5625,0.34375,0.37207
+fixed__feedback,fixed(1000/150),Feedback,none,comparison,8,0.3125,0.29167,0.27829
+fixed__feedback,fixed(1000/150),Feedback,none,unanswerable,0,,,
+fixed__decomposition,fixed(1000/150),Decomposition,none,basic_factual,10,0.55,0.40333,0.42737
+fixed__decomposition,fixed(1000/150),Decomposition,none,numerical_unit,10,0.4,0.32,0.33066
+fixed__decomposition,fixed(1000/150),Decomposition,none,table_based,8,0.75,0.47917,0.54517
+fixed__decomposition,fixed(1000/150),Decomposition,none,multi_section,8,0.5625,0.38542,0.42102
+fixed__decomposition,fixed(1000/150),Decomposition,none,comparison,8,0.4375,0.4375,0.39547
+fixed__decomposition,fixed(1000/150),Decomposition,none,unanswerable,0,,,
+fixed__graph_walk,fixed(1000/150),Graph walk,none,basic_factual,10,0.45,0.43333,0.41131
+fixed__graph_walk,fixed(1000/150),Graph walk,none,numerical_unit,10,0.4,0.35,0.35081
+fixed__graph_walk,fixed(1000/150),Graph walk,none,table_based,8,0.5,0.41667,0.4375
+fixed__graph_walk,fixed(1000/150),Graph walk,none,multi_section,8,0.625,0.28125,0.35559
+fixed__graph_walk,fixed(1000/150),Graph walk,none,comparison,8,0.4375,0.35417,0.35082
+fixed__graph_walk,fixed(1000/150),Graph walk,none,unanswerable,0,,,
+fixed__adaptive_routing,fixed(1000/150),Adaptive routing,none,basic_factual,10,0.55,0.40333,0.42737
+fixed__adaptive_routing,fixed(1000/150),Adaptive routing,none,numerical_unit,10,0.4,0.27,0.30803
+fixed__adaptive_routing,fixed(1000/150),Adaptive routing,none,table_based,8,0.75,0.55625,0.60219
+fixed__adaptive_routing,fixed(1000/150),Adaptive routing,none,multi_section,8,0.5625,0.38542,0.42102
+fixed__adaptive_routing,fixed(1000/150),Adaptive routing,none,comparison,8,0.4375,0.35417,0.35715
+fixed__adaptive_routing,fixed(1000/150),Adaptive routing,none,unanswerable,0,,,
+fixed__bm25_lexical_rerank,fixed(1000/150),BM25 + Lexical rerank,none,basic_factual,10,0.4,0.33333,0.35
+fixed__bm25_lexical_rerank,fixed(1000/150),BM25 + Lexical rerank,none,numerical_unit,10,0.4,0.4,0.39197
+fixed__bm25_lexical_rerank,fixed(1000/150),BM25 + Lexical rerank,none,table_based,8,0.5,0.41667,0.4375
+fixed__bm25_lexical_rerank,fixed(1000/150),BM25 + Lexical rerank,none,multi_section,8,0.625,0.375,0.42102
+fixed__bm25_lexical_rerank,fixed(1000/150),BM25 + Lexical rerank,none,comparison,8,0.4375,0.4375,0.40801
+fixed__bm25_lexical_rerank,fixed(1000/150),BM25 + Lexical rerank,none,unanswerable,0,,,
+fixed__library_graph_entities,fixed(1000/150),Library · Graph Entities,none,basic_factual,10,0.0,0,0.0
+fixed__library_graph_entities,fixed(1000/150),Library · Graph Entities,none,numerical_unit,10,0.1,0.1,0.1
+fixed__library_graph_entities,fixed(1000/150),Library · Graph Entities,none,table_based,8,0.125,0.04167,0.0625
+fixed__library_graph_entities,fixed(1000/150),Library · Graph Entities,none,multi_section,8,0.0,0,0.0
+fixed__library_graph_entities,fixed(1000/150),Library · Graph Entities,none,comparison,8,0.25,0.25,0.25
+fixed__library_graph_entities,fixed(1000/150),Library · Graph Entities,none,unanswerable,0,,,
+recursive__bm25,recursive(1000/150),BM25,none,basic_factual,10,0.55,0.38667,0.41934
+recursive__bm25,recursive(1000/150),BM25,none,numerical_unit,10,0.4,0.35,0.35507
+recursive__bm25,recursive(1000/150),BM25,none,table_based,8,0.875,0.51042,0.599
+recursive__bm25,recursive(1000/150),BM25,none,multi_section,8,0.625,0.46875,0.47039
+recursive__bm25,recursive(1000/150),BM25,none,comparison,8,0.3125,0.375,0.31661
+recursive__bm25,recursive(1000/150),BM25,none,unanswerable,0,,,
+recursive__tf_idf,recursive(1000/150),TF-IDF,none,basic_factual,10,0.55,0.4,0.43257
+recursive__tf_idf,recursive(1000/150),TF-IDF,none,numerical_unit,10,0.45,0.3,0.33503
+recursive__tf_idf,recursive(1000/150),TF-IDF,none,table_based,8,0.5,0.3125,0.3616
+recursive__tf_idf,recursive(1000/150),TF-IDF,none,multi_section,8,0.625,0.47917,0.48438
+recursive__tf_idf,recursive(1000/150),TF-IDF,none,comparison,8,0.4375,0.35417,0.35715
+recursive__tf_idf,recursive(1000/150),TF-IDF,none,unanswerable,0,,,
+recursive__lexical_fusion,recursive(1000/150),Lexical fusion,none,basic_factual,10,0.45,0.35833,0.37373
+recursive__lexical_fusion,recursive(1000/150),Lexical fusion,none,numerical_unit,10,0.4,0.35,0.36934
+recursive__lexical_fusion,recursive(1000/150),Lexical fusion,none,table_based,8,0.625,0.45833,0.5
+recursive__lexical_fusion,recursive(1000/150),Lexical fusion,none,multi_section,8,0.6875,0.60417,0.58649
+recursive__lexical_fusion,recursive(1000/150),Lexical fusion,none,comparison,8,0.4375,0.4375,0.41332
+recursive__lexical_fusion,recursive(1000/150),Lexical fusion,none,unanswerable,0,,,
+recursive__page_first,recursive(1000/150),Page-first,none,basic_factual,10,0.5,0.33333,0.37619
+recursive__page_first,recursive(1000/150),Page-first,none,numerical_unit,10,0.4,0.4,0.39197
+recursive__page_first,recursive(1000/150),Page-first,none,table_based,8,0.875,0.72917,0.76637
+recursive__page_first,recursive(1000/150),Page-first,none,multi_section,8,0.25,0.375,0.27829
+recursive__page_first,recursive(1000/150),Page-first,none,comparison,8,0.4375,0.33333,0.32664
+recursive__page_first,recursive(1000/150),Page-first,none,unanswerable,0,,,
+recursive__corrective_retrieval,recursive(1000/150),Corrective retrieval,none,basic_factual,10,0.55,0.38667,0.41934
+recursive__corrective_retrieval,recursive(1000/150),Corrective retrieval,none,numerical_unit,10,0.4,0.35,0.35507
+recursive__corrective_retrieval,recursive(1000/150),Corrective retrieval,none,table_based,8,0.625,0.525,0.54836
+recursive__corrective_retrieval,recursive(1000/150),Corrective retrieval,none,multi_section,8,0.5625,0.46875,0.44074
+recursive__corrective_retrieval,recursive(1000/150),Corrective retrieval,none,comparison,8,0.4375,0.40625,0.37044
+recursive__corrective_retrieval,recursive(1000/150),Corrective retrieval,none,unanswerable,0,,,
+recursive__mmr,recursive(1000/150),MMR,none,basic_factual,10,0.55,0.37833,0.41509
+recursive__mmr,recursive(1000/150),MMR,none,numerical_unit,10,0.4,0.35,0.35507
+recursive__mmr,recursive(1000/150),MMR,none,table_based,8,0.875,0.525,0.61086
+recursive__mmr,recursive(1000/150),MMR,none,multi_section,8,0.5625,0.44792,0.42437
+recursive__mmr,recursive(1000/150),MMR,none,comparison,8,0.3125,0.375,0.31661
+recursive__mmr,recursive(1000/150),MMR,none,unanswerable,0,,,
+recursive__two_stage_rerank,recursive(1000/150),Two-stage rerank,none,basic_factual,10,0.45,0.375,0.38175
+recursive__two_stage_rerank,recursive(1000/150),Two-stage rerank,none,numerical_unit,10,0.35,0.28333,0.28869
+recursive__two_stage_rerank,recursive(1000/150),Two-stage rerank,none,table_based,8,0.75,0.46875,0.54043
+recursive__two_stage_rerank,recursive(1000/150),Two-stage rerank,none,multi_section,8,0.6875,0.60417,0.58845
+recursive__two_stage_rerank,recursive(1000/150),Two-stage rerank,none,comparison,8,0.4375,0.4375,0.41332
+recursive__two_stage_rerank,recursive(1000/150),Two-stage rerank,none,unanswerable,0,,,
+recursive__feedback,recursive(1000/150),Feedback,none,basic_factual,10,0.5,0.42,0.43869
+recursive__feedback,recursive(1000/150),Feedback,none,numerical_unit,10,0.4,0.3,0.33244
+recursive__feedback,recursive(1000/150),Feedback,none,table_based,8,0.75,0.59375,0.6327
+recursive__feedback,recursive(1000/150),Feedback,none,multi_section,8,0.625,0.53125,0.49868
+recursive__feedback,recursive(1000/150),Feedback,none,comparison,8,0.3125,0.375,0.31661
+recursive__feedback,recursive(1000/150),Feedback,none,unanswerable,0,,,
+recursive__decomposition,recursive(1000/150),Decomposition,none,basic_factual,10,0.55,0.38667,0.41934
+recursive__decomposition,recursive(1000/150),Decomposition,none,numerical_unit,10,0.4,0.32,0.33066
+recursive__decomposition,recursive(1000/150),Decomposition,none,table_based,8,0.875,0.51042,0.599
+recursive__decomposition,recursive(1000/150),Decomposition,none,multi_section,8,0.5625,0.46875,0.47934
+recursive__decomposition,recursive(1000/150),Decomposition,none,comparison,8,0.4375,0.4375,0.39547
+recursive__decomposition,recursive(1000/150),Decomposition,none,unanswerable,0,,,
+recursive__graph_walk,recursive(1000/150),Graph walk,none,basic_factual,10,0.45,0.38333,0.38869
+recursive__graph_walk,recursive(1000/150),Graph walk,none,numerical_unit,10,0.4,0.35,0.35081
+recursive__graph_walk,recursive(1000/150),Graph walk,none,table_based,8,0.625,0.36875,0.43106
+recursive__graph_walk,recursive(1000/150),Graph walk,none,multi_section,8,0.625,0.40625,0.42762
+recursive__graph_walk,recursive(1000/150),Graph walk,none,comparison,8,0.4375,0.41667,0.37911
+recursive__graph_walk,recursive(1000/150),Graph walk,none,unanswerable,0,,,
+recursive__adaptive_routing,recursive(1000/150),Adaptive routing,none,basic_factual,10,0.55,0.38667,0.41934
+recursive__adaptive_routing,recursive(1000/150),Adaptive routing,none,numerical_unit,10,0.4,0.27,0.30803
+recursive__adaptive_routing,recursive(1000/150),Adaptive routing,none,table_based,8,0.625,0.53125,0.55383
+recursive__adaptive_routing,recursive(1000/150),Adaptive routing,none,multi_section,8,0.5625,0.46875,0.47934
+recursive__adaptive_routing,recursive(1000/150),Adaptive routing,none,comparison,8,0.4375,0.4375,0.39547
+recursive__adaptive_routing,recursive(1000/150),Adaptive routing,none,unanswerable,0,,,
+recursive__bm25_lexical_rerank,recursive(1000/150),BM25 + Lexical rerank,none,basic_factual,10,0.4,0.33333,0.35
+recursive__bm25_lexical_rerank,recursive(1000/150),BM25 + Lexical rerank,none,numerical_unit,10,0.4,0.35,0.35507
+recursive__bm25_lexical_rerank,recursive(1000/150),BM25 + Lexical rerank,none,table_based,8,0.625,0.44792,0.49133
+recursive__bm25_lexical_rerank,recursive(1000/150),BM25 + Lexical rerank,none,multi_section,8,0.5625,0.45833,0.42969
+recursive__bm25_lexical_rerank,recursive(1000/150),BM25 + Lexical rerank,none,comparison,8,0.3125,0.3125,0.28301
+recursive__bm25_lexical_rerank,recursive(1000/150),BM25 + Lexical rerank,none,unanswerable,0,,,
+recursive__library_graph_entities,recursive(1000/150),Library · Graph Entities,none,basic_factual,10,0.0,0,0.0
+recursive__library_graph_entities,recursive(1000/150),Library · Graph Entities,none,numerical_unit,10,0.1,0.1,0.1
+recursive__library_graph_entities,recursive(1000/150),Library · Graph Entities,none,table_based,8,0.125,0.04167,0.0625
+recursive__library_graph_entities,recursive(1000/150),Library · Graph Entities,none,multi_section,8,0.0,0,0.0
+recursive__library_graph_entities,recursive(1000/150),Library · Graph Entities,none,comparison,8,0.25,0.25,0.25
+recursive__library_graph_entities,recursive(1000/150),Library · Graph Entities,none,unanswerable,0,,,
+structure_aware__bm25,structure_aware(1000/150),BM25,none,basic_factual,10,0.45,0.36667,0.38066
+structure_aware__bm25,structure_aware(1000/150),BM25,none,numerical_unit,10,0.4,0.35,0.35507
+structure_aware__bm25,structure_aware(1000/150),BM25,none,table_based,8,0.75,0.47917,0.54517
+structure_aware__bm25,structure_aware(1000/150),BM25,none,multi_section,8,0.5625,0.46875,0.44074
+structure_aware__bm25,structure_aware(1000/150),BM25,none,comparison,8,0.3125,0.375,0.31661
+structure_aware__bm25,structure_aware(1000/150),BM25,none,unanswerable,0,,,
+structure_aware__tf_idf,structure_aware(1000/150),TF-IDF,none,basic_factual,10,0.55,0.4,0.43257
+structure_aware__tf_idf,structure_aware(1000/150),TF-IDF,none,numerical_unit,10,0.45,0.3,0.33503
+structure_aware__tf_idf,structure_aware(1000/150),TF-IDF,none,table_based,8,0.5,0.3125,0.3616
+structure_aware__tf_idf,structure_aware(1000/150),TF-IDF,none,multi_section,8,0.625,0.47917,0.47804
+structure_aware__tf_idf,structure_aware(1000/150),TF-IDF,none,comparison,8,0.4375,0.35417,0.35715
+structure_aware__tf_idf,structure_aware(1000/150),TF-IDF,none,unanswerable,0,,,
+structure_aware__lexical_fusion,structure_aware(1000/150),Lexical fusion,none,basic_factual,10,0.45,0.375,0.38175
+structure_aware__lexical_fusion,structure_aware(1000/150),Lexical fusion,none,numerical_unit,10,0.4,0.35,0.36934
+structure_aware__lexical_fusion,structure_aware(1000/150),Lexical fusion,none,table_based,8,0.625,0.46875,0.5077
+structure_aware__lexical_fusion,structure_aware(1000/150),Lexical fusion,none,multi_section,8,0.6875,0.5625,0.55039
+structure_aware__lexical_fusion,structure_aware(1000/150),Lexical fusion,none,comparison,8,0.4375,0.4375,0.41332
+structure_aware__lexical_fusion,structure_aware(1000/150),Lexical fusion,none,unanswerable,0,,,
+structure_aware__page_first,structure_aware(1000/150),Page-first,none,basic_factual,10,0.5,0.33333,0.37619
+structure_aware__page_first,structure_aware(1000/150),Page-first,none,numerical_unit,10,0.4,0.4,0.39197
+structure_aware__page_first,structure_aware(1000/150),Page-first,none,table_based,8,0.875,0.72917,0.76637
+structure_aware__page_first,structure_aware(1000/150),Page-first,none,multi_section,8,0.375,0.5,0.40329
+structure_aware__page_first,structure_aware(1000/150),Page-first,none,comparison,8,0.4375,0.35417,0.34301
+structure_aware__page_first,structure_aware(1000/150),Page-first,none,unanswerable,0,,,
+structure_aware__corrective_retrieval,structure_aware(1000/150),Corrective retrieval,none,basic_factual,10,0.45,0.36667,0.38066
+structure_aware__corrective_retrieval,structure_aware(1000/150),Corrective retrieval,none,numerical_unit,10,0.4,0.35,0.35507
+structure_aware__corrective_retrieval,structure_aware(1000/150),Corrective retrieval,none,table_based,8,0.625,0.525,0.54836
+structure_aware__corrective_retrieval,structure_aware(1000/150),Corrective retrieval,none,multi_section,8,0.5625,0.46875,0.44074
+structure_aware__corrective_retrieval,structure_aware(1000/150),Corrective retrieval,none,comparison,8,0.4375,0.3125,0.32681
+structure_aware__corrective_retrieval,structure_aware(1000/150),Corrective retrieval,none,unanswerable,0,,,
+structure_aware__mmr,structure_aware(1000/150),MMR,none,basic_factual,10,0.5,0.35333,0.38869
+structure_aware__mmr,structure_aware(1000/150),MMR,none,numerical_unit,10,0.4,0.35,0.35507
+structure_aware__mmr,structure_aware(1000/150),MMR,none,table_based,8,0.75,0.48333,0.54836
+structure_aware__mmr,structure_aware(1000/150),MMR,none,multi_section,8,0.5,0.41667,0.39137
+structure_aware__mmr,structure_aware(1000/150),MMR,none,comparison,8,0.4375,0.4,0.36497
+structure_aware__mmr,structure_aware(1000/150),MMR,none,unanswerable,0,,,
+structure_aware__two_stage_rerank,structure_aware(1000/150),Two-stage rerank,none,basic_factual,10,0.45,0.375,0.38175
+structure_aware__two_stage_rerank,structure_aware(1000/150),Two-stage rerank,none,numerical_unit,10,0.35,0.28333,0.28869
+structure_aware__two_stage_rerank,structure_aware(1000/150),Two-stage rerank,none,table_based,8,0.75,0.46875,0.54043
+structure_aware__two_stage_rerank,structure_aware(1000/150),Two-stage rerank,none,multi_section,8,0.6875,0.54167,0.55383
+structure_aware__two_stage_rerank,structure_aware(1000/150),Two-stage rerank,none,comparison,8,0.4375,0.4375,0.41332
+structure_aware__two_stage_rerank,structure_aware(1000/150),Two-stage rerank,none,unanswerable,0,,,
+structure_aware__feedback,structure_aware(1000/150),Feedback,none,basic_factual,10,0.45,0.43333,0.43066
+structure_aware__feedback,structure_aware(1000/150),Feedback,none,numerical_unit,10,0.4,0.3,0.33244
+structure_aware__feedback,structure_aware(1000/150),Feedback,none,table_based,8,0.75,0.55625,0.60219
+structure_aware__feedback,structure_aware(1000/150),Feedback,none,multi_section,8,0.5625,0.53125,0.46903
+structure_aware__feedback,structure_aware(1000/150),Feedback,none,comparison,8,0.3125,0.29167,0.27829
+structure_aware__feedback,structure_aware(1000/150),Feedback,none,unanswerable,0,,,
+structure_aware__decomposition,structure_aware(1000/150),Decomposition,none,basic_factual,10,0.45,0.36667,0.38066
+structure_aware__decomposition,structure_aware(1000/150),Decomposition,none,numerical_unit,10,0.4,0.325,0.33504
+structure_aware__decomposition,structure_aware(1000/150),Decomposition,none,table_based,8,0.75,0.47917,0.54517
+structure_aware__decomposition,structure_aware(1000/150),Decomposition,none,multi_section,8,0.625,0.5,0.5227
+structure_aware__decomposition,structure_aware(1000/150),Decomposition,none,comparison,8,0.4375,0.4375,0.39547
+structure_aware__decomposition,structure_aware(1000/150),Decomposition,none,unanswerable,0,,,
+structure_aware__graph_walk,structure_aware(1000/150),Graph walk,none,basic_factual,10,0.45,0.43333,0.41131
+structure_aware__graph_walk,structure_aware(1000/150),Graph walk,none,numerical_unit,10,0.4,0.35,0.35081
+structure_aware__graph_walk,structure_aware(1000/150),Graph walk,none,table_based,8,0.5,0.41667,0.4375
+structure_aware__graph_walk,structure_aware(1000/150),Graph walk,none,multi_section,8,0.6875,0.40625,0.45391
+structure_aware__graph_walk,structure_aware(1000/150),Graph walk,none,comparison,8,0.4375,0.35417,0.35082
+structure_aware__graph_walk,structure_aware(1000/150),Graph walk,none,unanswerable,0,,,
+structure_aware__adaptive_routing,structure_aware(1000/150),Adaptive routing,none,basic_factual,10,0.45,0.36667,0.38066
+structure_aware__adaptive_routing,structure_aware(1000/150),Adaptive routing,none,numerical_unit,10,0.4,0.275,0.31241
+structure_aware__adaptive_routing,structure_aware(1000/150),Adaptive routing,none,table_based,8,0.75,0.55625,0.60219
+structure_aware__adaptive_routing,structure_aware(1000/150),Adaptive routing,none,multi_section,8,0.625,0.5,0.5227
+structure_aware__adaptive_routing,structure_aware(1000/150),Adaptive routing,none,comparison,8,0.4375,0.35417,0.35715
+structure_aware__adaptive_routing,structure_aware(1000/150),Adaptive routing,none,unanswerable,0,,,
+structure_aware__bm25_lexical_rerank,structure_aware(1000/150),BM25 + Lexical rerank,none,basic_factual,10,0.4,0.33333,0.35
+structure_aware__bm25_lexical_rerank,structure_aware(1000/150),BM25 + Lexical rerank,none,numerical_unit,10,0.4,0.35,0.35507
+structure_aware__bm25_lexical_rerank,structure_aware(1000/150),BM25 + Lexical rerank,none,table_based,8,0.5,0.41667,0.4375
+structure_aware__bm25_lexical_rerank,structure_aware(1000/150),BM25 + Lexical rerank,none,multi_section,8,0.5625,0.47917,0.43972
+structure_aware__bm25_lexical_rerank,structure_aware(1000/150),BM25 + Lexical rerank,none,comparison,8,0.3125,0.3125,0.28301
+structure_aware__bm25_lexical_rerank,structure_aware(1000/150),BM25 + Lexical rerank,none,unanswerable,0,,,
+structure_aware__library_graph_entities,structure_aware(1000/150),Library · Graph Entities,none,basic_factual,10,0.0,0,0.0
+structure_aware__library_graph_entities,structure_aware(1000/150),Library · Graph Entities,none,numerical_unit,10,0.1,0.1,0.1
+structure_aware__library_graph_entities,structure_aware(1000/150),Library · Graph Entities,none,table_based,8,0.125,0.04167,0.0625
+structure_aware__library_graph_entities,structure_aware(1000/150),Library · Graph Entities,none,multi_section,8,0.0,0,0.0
+structure_aware__library_graph_entities,structure_aware(1000/150),Library · Graph Entities,none,comparison,8,0.25,0.25,0.25
+structure_aware__library_graph_entities,structure_aware(1000/150),Library · Graph Entities,none,unanswerable,0,,,
+sentence__bm25,sentence(1000/150),BM25,none,basic_factual,10,0.55,0.38667,0.41934
+sentence__bm25,sentence(1000/150),BM25,none,numerical_unit,10,0.4,0.35,0.35507
+sentence__bm25,sentence(1000/150),BM25,none,table_based,8,0.75,0.47917,0.54517
+sentence__bm25,sentence(1000/150),BM25,none,multi_section,8,0.5625,0.46875,0.44074
+sentence__bm25,sentence(1000/150),BM25,none,comparison,8,0.3125,0.375,0.31661
+sentence__bm25,sentence(1000/150),BM25,none,unanswerable,0,,,
+sentence__tf_idf,sentence(1000/150),TF-IDF,none,basic_factual,10,0.55,0.4,0.43257
+sentence__tf_idf,sentence(1000/150),TF-IDF,none,numerical_unit,10,0.45,0.3,0.33503
+sentence__tf_idf,sentence(1000/150),TF-IDF,none,table_based,8,0.5,0.3125,0.3616
+sentence__tf_idf,sentence(1000/150),TF-IDF,none,multi_section,8,0.625,0.47917,0.47804
+sentence__tf_idf,sentence(1000/150),TF-IDF,none,comparison,8,0.4375,0.35417,0.35715
+sentence__tf_idf,sentence(1000/150),TF-IDF,none,unanswerable,0,,,
+sentence__lexical_fusion,sentence(1000/150),Lexical fusion,none,basic_factual,10,0.45,0.375,0.38175
+sentence__lexical_fusion,sentence(1000/150),Lexical fusion,none,numerical_unit,10,0.4,0.35,0.36934
+sentence__lexical_fusion,sentence(1000/150),Lexical fusion,none,table_based,8,0.625,0.46875,0.5077
+sentence__lexical_fusion,sentence(1000/150),Lexical fusion,none,multi_section,8,0.6875,0.5625,0.55039
+sentence__lexical_fusion,sentence(1000/150),Lexical fusion,none,comparison,8,0.4375,0.4375,0.41332
+sentence__lexical_fusion,sentence(1000/150),Lexical fusion,none,unanswerable,0,,,
+sentence__page_first,sentence(1000/150),Page-first,none,basic_factual,10,0.5,0.33333,0.37619
+sentence__page_first,sentence(1000/150),Page-first,none,numerical_unit,10,0.4,0.4,0.39197
+sentence__page_first,sentence(1000/150),Page-first,none,table_based,8,0.875,0.72917,0.76637
+sentence__page_first,sentence(1000/150),Page-first,none,multi_section,8,0.375,0.5,0.40329
+sentence__page_first,sentence(1000/150),Page-first,none,comparison,8,0.4375,0.33333,0.32664
+sentence__page_first,sentence(1000/150),Page-first,none,unanswerable,0,,,
+sentence__corrective_retrieval,sentence(1000/150),Corrective retrieval,none,basic_factual,10,0.55,0.38667,0.41934
+sentence__corrective_retrieval,sentence(1000/150),Corrective retrieval,none,numerical_unit,10,0.4,0.35,0.35507
+sentence__corrective_retrieval,sentence(1000/150),Corrective retrieval,none,table_based,8,0.625,0.525,0.54836
+sentence__corrective_retrieval,sentence(1000/150),Corrective retrieval,none,multi_section,8,0.5625,0.46875,0.44074
+sentence__corrective_retrieval,sentence(1000/150),Corrective retrieval,none,comparison,8,0.4375,0.3125,0.32681
+sentence__corrective_retrieval,sentence(1000/150),Corrective retrieval,none,unanswerable,0,,,
+sliding_window__bm25,sliding_window(1000/400),BM25,none,basic_factual,10,0.55,0.38667,0.41934
+sliding_window__bm25,sliding_window(1000/400),BM25,none,numerical_unit,10,0.4,0.35,0.35507
+sliding_window__bm25,sliding_window(1000/400),BM25,none,table_based,8,0.75,0.47917,0.54517
+sliding_window__bm25,sliding_window(1000/400),BM25,none,multi_section,8,0.5625,0.44792,0.44855
+sliding_window__bm25,sliding_window(1000/400),BM25,none,comparison,8,0.3125,0.375,0.31661
+sliding_window__bm25,sliding_window(1000/400),BM25,none,unanswerable,0,,,
+sliding_window__tf_idf,sliding_window(1000/400),TF-IDF,none,basic_factual,10,0.55,0.4,0.43257
+sliding_window__tf_idf,sliding_window(1000/400),TF-IDF,none,numerical_unit,10,0.4,0.3,0.31131
+sliding_window__tf_idf,sliding_window(1000/400),TF-IDF,none,table_based,8,0.5,0.3125,0.3616
+sliding_window__tf_idf,sliding_window(1000/400),TF-IDF,none,multi_section,8,0.625,0.5,0.49441
+sliding_window__tf_idf,sliding_window(1000/400),TF-IDF,none,comparison,8,0.4375,0.35417,0.35715
+sliding_window__tf_idf,sliding_window(1000/400),TF-IDF,none,unanswerable,0,,,
+sliding_window__lexical_fusion,sliding_window(1000/400),Lexical fusion,none,basic_factual,10,0.45,0.38333,0.38869
+sliding_window__lexical_fusion,sliding_window(1000/400),Lexical fusion,none,numerical_unit,10,0.4,0.4,0.38772
+sliding_window__lexical_fusion,sliding_window(1000/400),Lexical fusion,none,table_based,8,0.625,0.46875,0.5077
+sliding_window__lexical_fusion,sliding_window(1000/400),Lexical fusion,none,multi_section,8,0.625,0.46875,0.4916
+sliding_window__lexical_fusion,sliding_window(1000/400),Lexical fusion,none,comparison,8,0.4375,0.4375,0.41332
+sliding_window__lexical_fusion,sliding_window(1000/400),Lexical fusion,none,unanswerable,0,,,
+sliding_window__page_first,sliding_window(1000/400),Page-first,none,basic_factual,10,0.4,0.28333,0.31309
+sliding_window__page_first,sliding_window(1000/400),Page-first,none,numerical_unit,10,0.4,0.4,0.39197
+sliding_window__page_first,sliding_window(1000/400),Page-first,none,table_based,8,0.875,0.72917,0.76637
+sliding_window__page_first,sliding_window(1000/400),Page-first,none,multi_section,8,0.5,0.54167,0.48997
+sliding_window__page_first,sliding_window(1000/400),Page-first,none,comparison,8,0.4375,0.33333,0.32664
+sliding_window__page_first,sliding_window(1000/400),Page-first,none,unanswerable,0,,,
+sliding_window__corrective_retrieval,sliding_window(1000/400),Corrective retrieval,none,basic_factual,10,0.55,0.38667,0.41934
+sliding_window__corrective_retrieval,sliding_window(1000/400),Corrective retrieval,none,numerical_unit,10,0.4,0.35,0.35507
+sliding_window__corrective_retrieval,sliding_window(1000/400),Corrective retrieval,none,table_based,8,0.625,0.525,0.54836
+sliding_window__corrective_retrieval,sliding_window(1000/400),Corrective retrieval,none,multi_section,8,0.5625,0.375,0.39711
+sliding_window__corrective_retrieval,sliding_window(1000/400),Corrective retrieval,none,comparison,8,0.4375,0.40625,0.37044
+sliding_window__corrective_retrieval,sliding_window(1000/400),Corrective retrieval,none,unanswerable,0,,,
+parent_child__bm25,"parent_child(1000/150,p=3000)",BM25,none,basic_factual,10,0.55,0.38667,0.41934
+parent_child__bm25,"parent_child(1000/150,p=3000)",BM25,none,numerical_unit,10,0.4,0.35,0.35507
+parent_child__bm25,"parent_child(1000/150,p=3000)",BM25,none,table_based,8,0.875,0.51042,0.599
+parent_child__bm25,"parent_child(1000/150,p=3000)",BM25,none,multi_section,8,0.625,0.46875,0.47039
+parent_child__bm25,"parent_child(1000/150,p=3000)",BM25,none,comparison,8,0.3125,0.375,0.31661
+parent_child__bm25,"parent_child(1000/150,p=3000)",BM25,none,unanswerable,0,,,
+parent_child__tf_idf,"parent_child(1000/150,p=3000)",TF-IDF,none,basic_factual,10,0.55,0.4,0.43257
+parent_child__tf_idf,"parent_child(1000/150,p=3000)",TF-IDF,none,numerical_unit,10,0.45,0.3,0.33503
+parent_child__tf_idf,"parent_child(1000/150,p=3000)",TF-IDF,none,table_based,8,0.5,0.3125,0.3616
+parent_child__tf_idf,"parent_child(1000/150,p=3000)",TF-IDF,none,multi_section,8,0.625,0.47917,0.48438
+parent_child__tf_idf,"parent_child(1000/150,p=3000)",TF-IDF,none,comparison,8,0.4375,0.35417,0.35715
+parent_child__tf_idf,"parent_child(1000/150,p=3000)",TF-IDF,none,unanswerable,0,,,
+parent_child__lexical_fusion,"parent_child(1000/150,p=3000)",Lexical fusion,none,basic_factual,10,0.45,0.35833,0.37373
+parent_child__lexical_fusion,"parent_child(1000/150,p=3000)",Lexical fusion,none,numerical_unit,10,0.4,0.35,0.36934
+parent_child__lexical_fusion,"parent_child(1000/150,p=3000)",Lexical fusion,none,table_based,8,0.625,0.45833,0.5
+parent_child__lexical_fusion,"parent_child(1000/150,p=3000)",Lexical fusion,none,multi_section,8,0.6875,0.60417,0.58649
+parent_child__lexical_fusion,"parent_child(1000/150,p=3000)",Lexical fusion,none,comparison,8,0.4375,0.4375,0.41332
+parent_child__lexical_fusion,"parent_child(1000/150,p=3000)",Lexical fusion,none,unanswerable,0,,,
+parent_child__page_first,"parent_child(1000/150,p=3000)",Page-first,none,basic_factual,10,0.5,0.33333,0.37619
+parent_child__page_first,"parent_child(1000/150,p=3000)",Page-first,none,numerical_unit,10,0.4,0.4,0.39197
+parent_child__page_first,"parent_child(1000/150,p=3000)",Page-first,none,table_based,8,0.875,0.72917,0.76637
+parent_child__page_first,"parent_child(1000/150,p=3000)",Page-first,none,multi_section,8,0.25,0.375,0.27829
+parent_child__page_first,"parent_child(1000/150,p=3000)",Page-first,none,comparison,8,0.4375,0.33333,0.32664
+parent_child__page_first,"parent_child(1000/150,p=3000)",Page-first,none,unanswerable,0,,,
+parent_child__corrective_retrieval,"parent_child(1000/150,p=3000)",Corrective retrieval,none,basic_factual,10,0.55,0.38667,0.41934
+parent_child__corrective_retrieval,"parent_child(1000/150,p=3000)",Corrective retrieval,none,numerical_unit,10,0.4,0.35,0.35507
+parent_child__corrective_retrieval,"parent_child(1000/150,p=3000)",Corrective retrieval,none,table_based,8,0.625,0.525,0.54836
+parent_child__corrective_retrieval,"parent_child(1000/150,p=3000)",Corrective retrieval,none,multi_section,8,0.5625,0.46875,0.44074
+parent_child__corrective_retrieval,"parent_child(1000/150,p=3000)",Corrective retrieval,none,comparison,8,0.4375,0.40625,0.37044
+parent_child__corrective_retrieval,"parent_child(1000/150,p=3000)",Corrective retrieval,none,unanswerable,0,,,
+sentence_window__bm25,sentence_window(w=2),BM25,none,basic_factual,10,0.55,0.55,0.52441
+sentence_window__bm25,sentence_window(w=2),BM25,none,numerical_unit,10,0.3,0.2,0.21131
+sentence_window__bm25,sentence_window(w=2),BM25,none,table_based,8,0.5,0.25,0.31546
+sentence_window__bm25,sentence_window(w=2),BM25,none,multi_section,8,0.25,0.15,0.15601
+sentence_window__bm25,sentence_window(w=2),BM25,none,comparison,8,0.4375,0.32292,0.33016
+sentence_window__bm25,sentence_window(w=2),BM25,none,unanswerable,0,,,
+sentence_window__tf_idf,sentence_window(w=2),TF-IDF,none,basic_factual,10,0.55,0.6,0.56131
+sentence_window__tf_idf,sentence_window(w=2),TF-IDF,none,numerical_unit,10,0.45,0.33333,0.3395
+sentence_window__tf_idf,sentence_window(w=2),TF-IDF,none,table_based,8,0.375,0.1875,0.2366
+sentence_window__tf_idf,sentence_window(w=2),TF-IDF,none,multi_section,8,0.5,0.19167,0.26094
+sentence_window__tf_idf,sentence_window(w=2),TF-IDF,none,comparison,8,0.6875,0.4375,0.48173
+sentence_window__tf_idf,sentence_window(w=2),TF-IDF,none,unanswerable,0,,,
+sentence_window__lexical_fusion,sentence_window(w=2),Lexical fusion,none,basic_factual,10,0.55,0.6,0.56131
+sentence_window__lexical_fusion,sentence_window(w=2),Lexical fusion,none,numerical_unit,10,0.35,0.33333,0.31838
+sentence_window__lexical_fusion,sentence_window(w=2),Lexical fusion,none,table_based,8,0.375,0.16667,0.22023
+sentence_window__lexical_fusion,sentence_window(w=2),Lexical fusion,none,multi_section,8,0.4375,0.19167,0.24269
+sentence_window__lexical_fusion,sentence_window(w=2),Lexical fusion,none,comparison,8,0.6875,0.51042,0.53653
+sentence_window__lexical_fusion,sentence_window(w=2),Lexical fusion,none,unanswerable,0,,,
+sentence_window__page_first,sentence_window(w=2),Page-first,none,basic_factual,10,0.5,0.38333,0.41309
+sentence_window__page_first,sentence_window(w=2),Page-first,none,numerical_unit,10,0.4,0.35,0.36934
+sentence_window__page_first,sentence_window(w=2),Page-first,none,table_based,8,0.75,0.625,0.65773
+sentence_window__page_first,sentence_window(w=2),Page-first,none,multi_section,8,0.1875,0.1875,0.15551
+sentence_window__page_first,sentence_window(w=2),Page-first,none,comparison,8,0.4375,0.4375,0.40551
+sentence_window__page_first,sentence_window(w=2),Page-first,none,unanswerable,0,,,
+sentence_window__corrective_retrieval,sentence_window(w=2),Corrective retrieval,none,basic_factual,10,0.65,0.50833,0.53682
+sentence_window__corrective_retrieval,sentence_window(w=2),Corrective retrieval,none,numerical_unit,10,0.3,0.2,0.21131
+sentence_window__corrective_retrieval,sentence_window(w=2),Corrective retrieval,none,table_based,8,0.625,0.25,0.34523
+sentence_window__corrective_retrieval,sentence_window(w=2),Corrective retrieval,none,multi_section,8,0.25,0.21875,0.18766
+sentence_window__corrective_retrieval,sentence_window(w=2),Corrective retrieval,none,comparison,8,0.625,0.37917,0.41153
+sentence_window__corrective_retrieval,sentence_window(w=2),Corrective retrieval,none,unanswerable,0,,,
