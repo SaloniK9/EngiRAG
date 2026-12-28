@@ -27,6 +27,9 @@ from app.config import (
     GEMINI_MODEL,
     MAX_UPLOAD_BYTES,
     OLLAMA_BASE_URL,
+    OPENAI_API_KEY,
+    OPENAI_BASE_URL,
+    OPENAI_MODEL,
     get_ollama_timeout_seconds,
 )
 from app.domain import Chunk, DocumentSegment, SearchResult
@@ -40,6 +43,7 @@ from app.embeddings import (
     validate_embedding_selection,
 )
 from app.ingestion.parser import DocumentParsingError, parse_document
+from app.generation.openai_client import OpenAIHybridClient
 from app.generation import (
     GeminiClient,
     GeminiUnavailableError,
@@ -250,8 +254,16 @@ def create_app(
         timeout=get_ollama_timeout_seconds(),
     )
     resolved_generation_provider = generation_provider or GENERATION_PROVIDER
-    if resolved_generation_provider not in {"ollama", "gemini"}:
-        raise ValueError("RAG_GENERATION_PROVIDER must be 'ollama' or 'gemini'.")
+    if resolved_generation_provider not in {"ollama", "gemini", "openai"}:
+        raise ValueError("RAG_GENERATION_PROVIDER must be 'ollama', 'gemini', or 'openai'.")
+    if resolved_generation_provider == "openai" and ollama is None:
+        model_client = OpenAIHybridClient(
+            model_client,
+            api_key=OPENAI_API_KEY,
+            model=OPENAI_MODEL,
+            base_url=OPENAI_BASE_URL,
+            timeout=get_ollama_timeout_seconds(),
+        )
     gemini_client = (
         gemini
         or (GeminiClient(GEMINI_MODEL) if resolved_generation_provider == "gemini" else None)

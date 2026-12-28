@@ -201,10 +201,13 @@ export function Setup({
       new Set(c.arms.flatMap((a) => Object.keys(a))),
     ) as (keyof Pipeline)[]
   ).filter((k) => c.arms.some((a) => c.arms[0][k] !== a[k]));
+  const isBuiltin = !c.document || c.document === "__full__";
   const count =
-    c.document || c.questions.trim()
+    !isBuiltin || c.questions.trim()
       ? c.questions.split("\n").filter((q) => q.trim()).length
-      : 17;
+      : c.document === "__full__"
+        ? 50
+        : 17;
   const needsModel =
     c.generate ||
     c.arms.some(
@@ -244,7 +247,7 @@ export function Setup({
             disabled ||
             !count ||
             !c.name.trim() ||
-            (!!c.document && !docs.some((d) => d.id === c.document))
+            (!isBuiltin && !docs.some((d) => d.id === c.document))
           }
         >
           Run {c.arms.length} pipelines <span>→</span>
@@ -278,7 +281,10 @@ export function Setup({
                 update({ document: e.target.value, additional_documents: [] })
               }
             >
-              <option value="">Engineering pilot · 3 PDFs</option>
+              <option value="__full__">
+                Full benchmark · 10 PDFs (50 questions)
+              </option>
+              <option value="">Engineering pilot · 3 PDFs (17 questions)</option>
               {docs.map((d) => (
                 <option key={d.id} value={d.id}>
                   {d.name}
@@ -299,25 +305,29 @@ export function Setup({
           </label>
         </div>
         <Sources docs={docs} c={c} update={update} />
-        {!c.document && (
+        {isBuiltin && (
           <div className="line spread">
             <p>
               {c.questions.trim()
-                ? "Custom pilot questions · clear to restore the 17-question benchmark"
-                : "15 labeled questions and 2 abstention checks"}
+                ? c.document === "__full__"
+                  ? "Custom questions · clear to restore the 50-question benchmark"
+                  : "Custom pilot questions · clear to restore the 17-question benchmark"
+                : c.document === "__full__"
+                  ? "44 labeled questions and 6 abstention checks across all 10 PDFs"
+                  : "15 labeled questions and 2 abstention checks across 3 pilot PDFs"}
             </p>
             <button type="button" className="link" onClick={openDocs}>
               Upload your own ↗︎
             </button>
           </div>
         )}
-        <details open={!!c.document || !!c.questions.trim()}>
-          <summary>{c.document ? "Questions" : "Use custom questions"}</summary>
+        <details open={!isBuiltin || !!c.questions.trim()}>
+          <summary>{!isBuiltin ? "Questions" : "Use custom questions"}</summary>
           <div className="stack">
             <label>
               One question per line · up to 50
               <textarea
-                required={!!c.document}
+                required={!isBuiltin}
                 rows={3}
                 maxLength={12000}
                 value={c.questions}
@@ -337,12 +347,25 @@ export function Setup({
               pipeline.
             </p>
             <p>
-              {(c.document
+              {(!isBuiltin
                 ? [c.document, ...(c.additional_documents ?? [])].map(
                     (id) =>
                       docs.find((d) => d.id === id)?.name ?? "Missing source",
                   )
-                : ["LM358", "L293D", "BMP280"]
+                : c.document === "__full__"
+                  ? [
+                      "LM358",
+                      "L293D",
+                      "BMP280",
+                      "ADXL345",
+                      "NE555",
+                      "ULN2003A",
+                      "STM32F103",
+                      "RP2040",
+                      "ESP32",
+                      "Siemens S7-1200",
+                    ]
+                  : ["LM358", "L293D", "BMP280"]
               )
                 .map((n, i) => i + 1 + ". " + n)
                 .join(" · ")}

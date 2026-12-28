@@ -62,7 +62,7 @@ export type Config = {
 };
 export const defaults: Config = {
   name: "Retrieval comparison",
-  document: "",
+  document: "__full__",
   questions: "",
   generate: false,
   k: 5,

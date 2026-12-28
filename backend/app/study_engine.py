@@ -20,7 +20,9 @@ from app.study_pipelines import PIPELINES, PipelineSearch
 
 DATA = PROJECT_ROOT / "evaluation_dataset"
 MANIFEST = json.loads((DATA / "questions_v0.1.json").read_text(encoding="utf8"))
-PILOT = MANIFEST["source_documents"][:3]
+FULL = MANIFEST["source_documents"]
+PILOT = FULL[:3]
+FULL_SENTINEL = "__full__"
 
 
 class Arm(BaseModel):
@@ -110,9 +112,9 @@ class Study(BaseModel):
     def check_questions(self):
         if self.additional_documents and not self.document:
             raise ValueError("Select a primary document first.")
-        if (self.document or self.questions.strip()) and not getattr(
-            self, "inspect_only", False
-        ):
+        if (
+            self.document not in {"", FULL_SENTINEL} or self.questions.strip()
+        ) and not getattr(self, "inspect_only", False):
             lines = [q.strip() for q in self.questions.splitlines() if q.strip()]
             if not 1 <= len(lines) <= 50 or any(len(q) > 600 for q in lines):
                 raise ValueError("Enter 1–50 questions of up to 600 characters each.")
@@ -166,6 +168,37 @@ def custom_questions(text, sources, live=False):
 
 
 def load_sources(config, repo):
+    if config.document == FULL_SENTINEL:
+        full_dir = PROJECT_ROOT / "Engineering-RAG-Documents"
+        segments = []
+        for source in FULL:
+            digest = source["sha256"]
+            cache = DATA / (digest + ".json")
+            if cache.exists():
+                records = json.loads(cache.read_text(encoding="utf8"))
+                if any(
+                    r["document_id"] != digest or r["document_name"] != source["name"]
+                    for r in records
+                ):
+                    raise ValueError(
+                        f"Invalid cached PDF data for {source['name']}."
+                    )
+                segments.extend(DocumentSegment(**r) for r in records)
+            else:
+                pdf_path = full_dir / source["name"]
+                if not pdf_path.is_file():
+                    raise ValueError(f"Missing benchmark PDF: {source['name']}")
+                raw = pdf_path.read_bytes()
+                if sha256(raw).hexdigest() != digest:
+                    raise ValueError(f"Changed benchmark PDF: {source['name']}")
+                segments.extend(parse_document(digest, source["name"], raw)[0])
+        questions = list(MANIFEST["questions"])
+        if isinstance(config, Live) or config.questions.strip():
+            questions = custom_questions(
+                config.questions, FULL, isinstance(config, Live)
+            )
+        return segments, questions, FULL
+
     if config.document:
         segments, sources = [], []
         for doc_id in dict.fromkeys([config.document, *config.additional_documents]):
